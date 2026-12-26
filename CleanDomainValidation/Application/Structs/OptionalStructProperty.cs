@@ -5,17 +5,18 @@ namespace CleanDomainValidation.Application.Structs;
 /// <summary>
 /// The property is a struct that can be null
 /// </summary>
-public sealed class OptionalStructProperty<TParameters, TProperty> : ValidatableProperty
+public sealed class OptionalStructProperty<TParameters, TProperty> : MappableProperty<TParameters>
     where TParameters : notnull
     where TProperty : struct
 {
-    internal TParameters Parameters { get; }
-    internal NameStack NameStack { get; }
-    internal override CanFail ValidationResult { get; } = new();
-
-    internal OptionalStructProperty(TParameters parameters, NameStack nameStack)
-    {
-        Parameters = parameters;
-        NameStack = nameStack;
-    }
+    internal OptionalStructProperty(TParameters parameters, NameStack nameStack) : base(parameters, nameStack) { }
+    
+    internal TProperty? Accept<TValue>(
+        Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
+        where TValue : notnull =>
+        Resolve(field, convert, invalidType) switch
+        {
+            TProperty value => value,
+            Missing or Failed => null
+        };
 }

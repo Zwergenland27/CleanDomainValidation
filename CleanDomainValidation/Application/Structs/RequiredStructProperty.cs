@@ -5,19 +5,21 @@ namespace CleanDomainValidation.Application.Structs;
 /// <summary>
 /// The property is a struct that cannot be null
 /// </summary>
-public sealed class RequiredStructProperty<TParameters, TProperty> : ValidatableProperty
+public sealed class RequiredStructProperty<TParameters, TProperty> : DefiniteProperty<TParameters, TProperty>
 	where TParameters : notnull
 	where TProperty : struct
 {
-	internal Error MissingError { get; }
-	internal TParameters Parameters { get; }
-	internal NameStack NameStack { get; }
-	internal override CanFail ValidationResult { get; } = new();
+	internal Violation MissingError { get; }
 
-	internal RequiredStructProperty(TParameters parameters, Error missingError, NameStack nameStack)
+	internal RequiredStructProperty(TParameters parameters, Violation missingError, NameStack nameStack)
+		: base(parameters, nameStack)
 	{
-		Parameters = parameters;
 		MissingError = missingError;
-		NameStack = nameStack;
+	}
+	
+	private protected override TProperty OnMissing()
+	{
+		Invalid.Add(MissingError);
+		return default;
 	}
 }
