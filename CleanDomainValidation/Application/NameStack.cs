@@ -1,3 +1,5 @@
+using CleanDomainValidation.Domain;
+
 namespace CleanDomainValidation.Application;
 
 /// <summary>
@@ -18,13 +20,20 @@ public class NameStack
     /// Missing error code based on the current name stack
     /// </summary>
     /// <example>Users.Get.Username.Missing</example>
-    public string MissingErrorCode => GenerateErrorCode();
+    public string MissingErrorCode => GenerateErrorCode("Missing");
 
     /// <summary>
     /// Missing error message
     /// </summary>
     /// <example>Property Username is required but missing or null in the request.</example>
     public string MissingErrorMessage => GenerateErrorMessage();
+    
+    /// <summary>
+    /// Violation for a property that can't be converted to the expected type
+    /// </summary>
+    internal Violation InvalidTypeError => new(
+        GenerateErrorCode("InvalidType"),
+        $"Property \"{GetCurrentName()}\" has the wrong type in the request.");
 
     /// <summary>
     /// Push property with name <paramref name="name"/> on the stack
@@ -32,6 +41,14 @@ public class NameStack
     internal void PushProperty(string name)
     {
         _propertyNamesStack.Push(new PropertyNameEntry(name));
+    }
+    
+    /// <summary>
+    /// Push the zero based index of a list element on the stack
+    /// </summary>
+    internal void PushIndex(int index)
+    {
+        _propertyNamesStack.Push(new IndexEntry(index));
     }
 
     /// <summary>
@@ -43,22 +60,38 @@ public class NameStack
         return _propertyNamesStack.Pop();
     }
 
-    private string GenerateErrorCode()
+    private string GenerateErrorCode(string reason)
     {
         if (_propertyNamesStack.Count == 0) throw new InvalidOperationException("No property names available.");
-        var result = _prefix;
-        if (result.Length > 0) result += ".";
-        return result + string.Join(".", _propertyNamesStack
-            .Reverse()
-            .OfType<PropertyNameEntry>()
-            .Select(e => e.Name)) + ".Missing";
+
+        var path = "";
+        foreach (var entry in _propertyNamesStack.Reverse())
+        {
+            path += entry switch
+            {
+                IndexEntry index => $"[{index.Index}]",
+                PropertyNameEntry property => path.Length > 0 ? $".{property.Name}" : property.Name,
+                _ => throw new InvalidOperationException("Unknown name stack entry")
+            };
+        }
+
+        return _prefix.Length > 0 ? $"{_prefix}.{path}.{reason}" : $"{path}.{reason}";
     }
 
     private string GenerateErrorMessage()
     {
-        if (_propertyNamesStack.Count == 0) throw new InvalidOperationException("No property names available.");
-        var lastPropertyName = (PropertyNameEntry)_propertyNamesStack.Peek();
+        return$"Property \"{GetCurrentName()}\" is required but missing or null in the request.";
+    }
 
-        return$"Property \"{lastPropertyName.Name}\" is required but missing or null in the request.";
+    private string GetCurrentName()
+    {
+        var indices = "";
+        foreach (var entry in _propertyNamesStack)
+        {
+            if (entry is PropertyNameEntry property) return property.Name + indices;
+            if (entry is IndexEntry index) indices = $"[{index.Index}]{indices}";
+        }
+        
+        throw new InvalidOperationException("No property names available.");
     }
 }
