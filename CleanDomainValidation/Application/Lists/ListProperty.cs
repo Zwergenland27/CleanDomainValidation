@@ -24,7 +24,7 @@ public sealed class ListProperty<TParameters, TProperty> : ValidatableBaseProper
     /// </summary>
     /// <param name="missingError">Error that occurs if the property is not set in the request</param>
 
-    public RequiredListProperty<TParameters, TProperty> Required(Error missingError)
+    public RequiredListProperty<TParameters, TProperty> Required(Violation missingError)
 	{
 		var required = new RequiredListProperty<TParameters, TProperty>(_parameters, missingError, _nameStack);
 		Property = required;
@@ -38,7 +38,7 @@ public sealed class ListProperty<TParameters, TProperty> : ValidatableBaseProper
 
 	public RequiredListProperty<TParameters, TProperty> Required(string? customErrorMessage = null)
 	{
-		var error = Error.Validation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
+		var error = new Violation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
 		var required = new RequiredListProperty<TParameters, TProperty>(_parameters, error, _nameStack);
 		Property = required;
 		return required;

@@ -5,19 +5,21 @@ namespace CleanDomainValidation.Application.Lists;
 /// <summary>
 /// The property is a list that cannot be null
 /// </summary>
-public sealed class RequiredListProperty<TParameters, TProperty> : ValidatableProperty
+public sealed class RequiredListProperty<TParameters, TProperty> : DefiniteProperty<TParameters, IEnumerable<TProperty>>
 	where TParameters : notnull
 	where TProperty : notnull
 {
-	internal Error MissingError { get; }
-	internal TParameters Parameters { get; }
-	internal NameStack NameStack { get; }
-	internal override CanFail ValidationResult { get; } = new();
+	internal Violation MissingError { get; }
 
-	internal RequiredListProperty(TParameters parameters, Error missingError, NameStack nameStack)
+	internal RequiredListProperty(TParameters parameters, Violation missingError, NameStack nameStack)
+		: base(parameters, nameStack)
 	{
-		Parameters = parameters;
 		MissingError = missingError;
-		NameStack = nameStack;
+	}
+	
+	private protected override IEnumerable<TProperty> OnMissing()
+	{
+		Invalid.Add(MissingError);
+		return null!;
 	}
 }
