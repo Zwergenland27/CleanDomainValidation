@@ -1,0 +1,208 @@
+using System.Linq.Expressions;
+using CleanDomainValidation.Application.Lists;
+using CleanDomainValidation.Domain;
+
+namespace CleanDomainValidation.Application.Extensions;
+
+/// <summary>
+/// Map lists of a <see cref="Request{TParameters}"/>
+/// </summary>
+public static class RequestMapEachExtensions
+{
+    /// <summary>
+    /// Map every element of a list that already has the type of the property
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
+        this DefiniteProperty<Request<TParameters>, IEnumerable<TProperty>> property,
+        Expression<Func<TParameters, IEnumerable<TProperty>?>> field,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TProperty>(field),
+            items => ConvertEach<TProperty, TProperty>(
+                items, value => value,
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Map every element of a list that already has the type of the property
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty>(
+        this OptionalListProperty<Request<TParameters>, TProperty> property,
+        Expression<Func<TParameters, IEnumerable<TProperty>?>> field,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TProperty>(field),
+            items => ConvertEach<TProperty, TProperty>(
+                items, value => value,
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Create every element of a list with its constructor
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="constructor">Creates the property from the value</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+        this DefiniteProperty<Request<TParameters>, IEnumerable<TProperty>> property,
+        Expression<Func<TParameters, IEnumerable<TValue>?>> field,
+        Func<TValue, TProperty> constructor,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TValue : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TValue>(field),
+            items => ConvertEach<TValue, TProperty>(
+                items, value => constructor(value),
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Create every element of a list with its constructor
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="constructor">Creates the property from the value</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty, TValue>(
+        this OptionalListProperty<Request<TParameters>, TProperty> property,
+        Expression<Func<TParameters, IEnumerable<TValue>?>> field,
+        Func<TValue, TProperty> constructor,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TValue : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TValue>(field),
+            items => ConvertEach<TValue, TProperty>(
+                items, value => constructor(value),
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Create every element of a list with a factory method that can fail
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="factoryMethod">Creates the property from the value and can fail</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+        this DefiniteProperty<Request<TParameters>, IEnumerable<TProperty>> property,
+        Expression<Func<TParameters, IEnumerable<TValue>?>> field,
+        Func<TValue, Validated<TProperty>> factoryMethod,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TValue : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TValue>(field),
+            items => ConvertEach<TValue, TProperty>(
+                items, factoryMethod,
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Create every element of a list with a factory method that can fail
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="factoryMethod">Creates the property from the value and can fail</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty, TValue>(
+        this OptionalListProperty<Request<TParameters>, TProperty> property,
+        Expression<Func<TParameters, IEnumerable<TValue>?>> field,
+        Func<TValue, Validated<TProperty>> factoryMethod,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TValue : notnull =>
+        property.Accept(
+            property.Parameters.ReadEach<TValue>(field),
+            items => ConvertEach<TValue, TProperty>(
+                items, factoryMethod,
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Map every object of a list with a nested builder
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="propertyBuilder">Maps the fields of the nested object</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty> MapEachComplex<TParameters, TProperty, TNested>(
+        this DefiniteProperty<Request<TParameters>, IEnumerable<TProperty>> property,
+        Expression<Func<TParameters, IEnumerable<TNested>?>> field,
+        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TNested : notnull =>
+        property.Accept(
+            property.Parameters.ReadEachNested<TNested>(field),
+            items => ConvertEach<Request<TNested>, TProperty>(
+                items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+                property.NameStack, invalidType),
+            invalidType);
+    
+    /// <summary>
+    /// Map every object of a list with a nested builder
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="field">Field of the request, must be selected directly</param>
+    /// <param name="propertyBuilder">Maps the fields of the nested object</param>
+    /// <param name="invalidType">Custom violation if the field has the wrong type</param>
+    public static IEnumerable<TProperty>? MapEachComplex<TParameters, TProperty, TNested>(
+        this OptionalListProperty<Request<TParameters>, TProperty> property,
+        Expression<Func<TParameters, IEnumerable<TNested>?>> field,
+        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
+        Violation? invalidType = null)
+        where TParameters : notnull
+        where TProperty : notnull
+        where TNested : notnull =>
+        property.Accept(
+            property.Parameters.ReadEachNested<TNested>(field),
+            items => ConvertEach<Request<TNested>, TProperty>(
+                items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+                property.NameStack, invalidType),
+            invalidType);
+    
+    private static Validated<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
+        IReadOnlyList<Field<TValue>> items, Func<TValue, Validated<TProperty>> convert, NameStack nameStack, Violation? invalidType)
+        where TValue : notnull
+        where TProperty : notnull
+    {
+        var invalid = new Invalid();
+        List<TProperty> result = [];
+        foreach (var (index, item) in items.Index())
+        {
+            nameStack.PushIndex(index);
+            switch (item is TValue value ? convert(value) : invalidType ?? nameStack.InvalidTypeError)
+            {
+                case TProperty property:
+                    result.Add(property);
+                    break;
+                case Invalid other:
+                    invalid.Add(other);
+                    break;
+                default:
+                    throw new InvalidOperationException("The result has not been initialized.");
+            }
+            nameStack.Pop();
+        }
+        if (invalid.HasViolations) return invalid;
+        return result;
+    }
+}
