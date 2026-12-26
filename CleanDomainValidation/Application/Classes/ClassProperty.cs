@@ -22,7 +22,7 @@ public sealed class ClassProperty<TParameters, TProperty> : ValidatableBasePrope
 	/// The property cannot be null. In case the parameter is missing, <paramref name="missingError"/> will be set
 	/// </summary>
 	/// <param name="missingError">Error that will be set if the property is not set in the request</param>
-	public RequiredClassProperty<TParameters, TProperty> Required(Error missingError)
+	public RequiredClassProperty<TParameters, TProperty> Required(Violation missingError)
 	{
 		var required = new RequiredClassProperty<TParameters, TProperty>(_parameters, missingError, _nameStack);
 		Property = required;
@@ -35,7 +35,7 @@ public sealed class ClassProperty<TParameters, TProperty> : ValidatableBasePrope
 	/// <param name="customErrorMessage">Custom error message for the missing parameter error</param>
 	public RequiredClassProperty<TParameters, TProperty> Required(string? customErrorMessage = null)
 	{
-		var error = Error.Validation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
+		var error = new Violation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
 		var required = new RequiredClassProperty<TParameters, TProperty>(_parameters, error, _nameStack);
 		Property = required;
 		return required;

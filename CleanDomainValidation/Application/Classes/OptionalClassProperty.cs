@@ -5,18 +5,18 @@ namespace CleanDomainValidation.Application.Classes;
 /// <summary>
 /// The property is a class that can be null
 /// </summary>
-public sealed class OptionalClassProperty<TParameters, TProperty> : ValidatableProperty
+public sealed class OptionalClassProperty<TParameters, TProperty> : MappableProperty<TParameters>
 	where TParameters : notnull
 	where TProperty : class
 {
-	internal TParameters Parameters { get; }
 	
-	internal NameStack NameStack { get; }
-	internal override CanFail ValidationResult { get; } = new();
+	internal OptionalClassProperty(TParameters parameters, NameStack nameStack): base(parameters, nameStack) { }
 
-	internal OptionalClassProperty(TParameters parameters, NameStack nameStack)
-	{
-		Parameters = parameters;
-		NameStack = nameStack;
-	}
+	internal TProperty? Accept<TValue>(Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
+		where TValue : notnull =>
+		Resolve(field, convert, invalidType) switch 
+		{
+			TProperty value => value,
+			Missing or Failed => null
+		};
 }
