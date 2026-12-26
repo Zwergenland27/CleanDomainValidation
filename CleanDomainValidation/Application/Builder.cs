@@ -50,28 +50,15 @@ public sealed class Builder<TParameters, TRequest>
 		_parameters = parameters;
 		_prefix = prefix;
 	}
-
+	
 	/// <summary>
-	/// Sets property <paramref name="propertyExpression"/> of the parameters object to <paramref name="value"/>
+	/// Build the request with an instance of the request builder
 	/// </summary>
-	/// <returns>The builder itself for chaining methods</returns>
-	public Builder<TParameters, TRequest> MapParameter<TProperty>(Expression<Func<TParameters, TProperty>> propertyExpression, TProperty value)
+	/// <remarks>
+	/// Use this if the request builder needs additional values, for example from the url
+	/// </remarks>
+	public Validated<TRequest> BuildUsing(IRequestBuilder<TParameters, TRequest> builder)
 	{
-		var memberExpression = propertyExpression.Body as MemberExpression ?? throw new ArgumentException($"Expression {propertyExpression} must be a member expression");
-        var property = memberExpression.Member as PropertyInfo ?? throw new ArgumentException($"Expression {propertyExpression} must be a property expression");
-        property.SetValue(_parameters, value);
-		return this;
-	}
-
-	/// <summary>
-	/// Builds the request object using a request builder of type <typeparamref name="TRequestBuilder"/>
-	/// </summary>
-	/// <typeparam name="TRequestBuilder"></typeparam>
-	/// <returns></returns>
-	public CanFail<TRequest> BuildUsing<TRequestBuilder>()
-		where TRequestBuilder : IRequestBuilder<TParameters, TRequest>, new()
-	{
-		TRequestBuilder builder = new();
 		var nameStack = new NameStack(_prefix);
 		return builder.Configure(new RequiredPropertyBuilder<TParameters, TRequest>(_parameters, nameStack)).Build();
 	}

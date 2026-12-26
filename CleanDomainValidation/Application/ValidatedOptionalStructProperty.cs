@@ -6,14 +6,14 @@ namespace CleanDomainValidation.Application;
 /// Wrapper for ValidationResult of an optional struct property of type <typeparamref name="TRequest"/>
 /// </summary>
 /// <remarks>
-/// The wrapper is used to ensure that the user cannot return a manually created <see cref="CanFail{TResult}"/> and bypassing the validation logic
+/// The wrapper is used to ensure that the user cannot return a manually created <see cref="Validated{TResult}"/> and bypassing the validation logic
 /// </remarks>
 public sealed class ValidatedOptionalStructProperty<TRequest>
 	where TRequest : struct
 {
-	private readonly CanFail<TRequest?> _result;
+	private readonly Validated<TRequest> _result;
 
-	internal ValidatedOptionalStructProperty(CanFail<TRequest?> result)
+	internal ValidatedOptionalStructProperty(Validated<TRequest> result)
 	{
 		_result = result;
 	}
@@ -21,7 +21,7 @@ public sealed class ValidatedOptionalStructProperty<TRequest>
 	/// <summary>
 	/// Gets the result of the validation
 	/// </summary>
-	public CanFail<TRequest?> Build()
+	public Validated<TRequest> Build()
 	{
 		return _result;
 	}

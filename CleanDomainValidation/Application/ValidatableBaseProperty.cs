@@ -12,7 +12,7 @@ public abstract class ValidatableBaseProperty : ValidatableProperty
     /// </summary>
     protected ValidatableProperty? Property;
 
-    internal override CanFail ValidationResult
+    internal override Invalid Invalid
     {
         get
         {
@@ -21,7 +21,7 @@ public abstract class ValidatableBaseProperty : ValidatableProperty
                 throw new InvalidOperationException("The property is not set");
             }
 
-            return Property.ValidationResult;
+            return Property.Invalid;
         }
     }
 }

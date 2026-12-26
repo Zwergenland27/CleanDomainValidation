@@ -18,50 +18,23 @@ public sealed class OptionalClassPropertyBuilder<TParameters, TResult> : Propert
     /// The creation method can be anything that returns an instance of <typeparamref name="TResult"/>
     /// </remarks>
     public ValidatedOptionalClassProperty<TResult> Build(Func<TResult> creationMethod)
-	{
-		CanFail<TResult?> result = new();
+    {
+	    var invalid = CollectViolations();
+	    
+	    if (invalid.HasViolations) return new ValidatedOptionalClassProperty<TResult>(invalid);
 
-		foreach (var property in Properties)
-		{
-			result.InheritFailure(property.ValidationResult);
-		}
-
-		if (!result.HasFailed)
-		{
-			result.Succeeded(creationMethod.Invoke());
-		}
-
-		return new ValidatedOptionalClassProperty<TResult>(result);
+	    return new ValidatedOptionalClassProperty<TResult>(creationMethod.Invoke());
 	}
 
     /// <summary>
     /// Create an instance of <typeparamref name="TResult"/> using the provided factory method which can fail
     /// </summary>
-    public ValidatedOptionalClassProperty<TResult> Build(Func<CanFail<TResult>> factoryMethod)
+    public ValidatedOptionalClassProperty<TResult> Build(Func<Validated<TResult>> factoryMethod)
 	{
-		CanFail<TResult?> result = new();
-
-		foreach (var property in Properties)
-		{
-			result.InheritFailure(property.ValidationResult);
-		}
-
-		//Ensure the factory method wont get called if any errors occured to the parameters
-		if (result.HasFailed)
-		{
-			return new ValidatedOptionalClassProperty<TResult>(result);
-		}
-
-		CanFail<TResult> creationResult = factoryMethod.Invoke();
-		if (creationResult.HasFailed)
-		{
-			result.InheritFailure(creationResult);
-		}
-		else
-		{
-			result.Succeeded(creationResult.Value);
-		}
-
-		return new ValidatedOptionalClassProperty<TResult>(result);
+		var invalid = CollectViolations();
+		
+		if (invalid.HasViolations) return new ValidatedOptionalClassProperty<TResult>(invalid);
+		
+		return new ValidatedOptionalClassProperty<TResult>(factoryMethod.Invoke());
 	}
 }

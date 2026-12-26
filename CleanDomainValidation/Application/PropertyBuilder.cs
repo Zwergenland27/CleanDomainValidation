@@ -3,6 +3,7 @@ using CleanDomainValidation.Application.Classes;
 using CleanDomainValidation.Application.Enums;
 using CleanDomainValidation.Application.Lists;
 using CleanDomainValidation.Application.Structs;
+using CleanDomainValidation.Domain;
 
 namespace CleanDomainValidation.Application;
 
@@ -190,5 +191,12 @@ public abstract class PropertyBuilder<TParameters, TResult>
 		}
 		
 		throw new InvalidOperationException("Expression is not referencing a property");
+	}
+	
+	private protected Invalid CollectViolations()
+	{
+		var invalid = new Invalid();
+		foreach (var property in _properties) invalid.Add(property.Invalid);
+		return invalid;
 	}
 }
