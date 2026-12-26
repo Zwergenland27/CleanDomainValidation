@@ -21,7 +21,7 @@ public sealed class EnumProperty<TParameters, TProperty> : ValidatableBaseProper
     /// The property cannot be null. In case the parameter is missing, <paramref name="missingError"/> will be set
     /// </summary>
     /// <param name="missingError">Error that occurs if the property is not set in the request</param>
-    public RequiredEnumProperty<TParameters, TProperty> Required(Error missingError)
+    public RequiredEnumProperty<TParameters, TProperty> Required(Violation missingError)
 	{
 		var required = new RequiredEnumProperty<TParameters, TProperty>(_parameters, missingError, _nameStack);
 		Property = required;
@@ -34,7 +34,7 @@ public sealed class EnumProperty<TParameters, TProperty> : ValidatableBaseProper
 	/// <param name="customErrorMessage">Custom error message for the missing parameter error</param>
 	public RequiredEnumProperty<TParameters, TProperty> Required(string? customErrorMessage = null)
 	{
-		var error = Error.Validation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
+		var error = new Violation(_nameStack.MissingErrorCode, customErrorMessage ?? _nameStack.MissingErrorMessage);
 		var required = new RequiredEnumProperty<TParameters, TProperty>(_parameters, error, _nameStack);
 		Property = required;
 		return required;
