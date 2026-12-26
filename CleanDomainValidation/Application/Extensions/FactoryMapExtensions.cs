@@ -24,7 +24,7 @@ public static class FactoryMapExtensions
     public static TProperty? Map<TParameters, TProperty, TValue>(
 		this OptionalClassProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : class
@@ -38,14 +38,7 @@ public static class FactoryMapExtensions
 			return null;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : null;
 	}
 
     /// <summary>
@@ -60,7 +53,7 @@ public static class FactoryMapExtensions
     public static TProperty? Map<TParameters, TProperty, TValue>(
 		this OptionalClassProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : struct
@@ -73,15 +66,8 @@ public static class FactoryMapExtensions
 		{
 			return null;
 		}
-
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null;
-		}
-
-		return factoryResult.Value;
+		
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : null;
 	}
 
     /// <summary>
@@ -96,7 +82,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredClassProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : class
@@ -107,18 +93,11 @@ public static class FactoryMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return null!;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null!;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : null!;
 	}
 
     /// <summary>
@@ -133,7 +112,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredClassProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : struct
@@ -144,18 +123,11 @@ public static class FactoryMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return null!;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null!;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : null!;
 	}
     
     /// <summary>
@@ -170,7 +142,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredClassWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : class
@@ -184,14 +156,7 @@ public static class FactoryMapExtensions
 			return property.DefaultValue;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null!;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : null!;
 	}
 
     /// <summary>
@@ -206,7 +171,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredClassWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : class
 		where TValue : struct
@@ -220,14 +185,7 @@ public static class FactoryMapExtensions
 			return property.DefaultValue;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null!;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : null!;
 	}
 
     #endregion
@@ -246,7 +204,7 @@ public static class FactoryMapExtensions
     public static TProperty? Map<TParameters, TProperty, TValue>(
 		this OptionalStructProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : class
@@ -260,14 +218,7 @@ public static class FactoryMapExtensions
 			return null;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : null;
 	}
 
     /// <summary>
@@ -282,7 +233,7 @@ public static class FactoryMapExtensions
     public static TProperty? Map<TParameters, TProperty, TValue>(
 		this OptionalStructProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : struct
@@ -296,14 +247,7 @@ public static class FactoryMapExtensions
 			return null;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return null;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : null;
 	}
 
     /// <summary>
@@ -318,7 +262,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredStructProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : class
@@ -329,18 +273,11 @@ public static class FactoryMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return default;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return default;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : default;
 	}
 
     /// <summary>
@@ -355,7 +292,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredStructProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : struct
@@ -366,18 +303,11 @@ public static class FactoryMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return default;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return default;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : default;
 	}
     
 	/// <summary>
@@ -392,7 +322,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredStructWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : class
@@ -405,15 +335,8 @@ public static class FactoryMapExtensions
 		{
 			return property.DefaultValue;
 		}
-
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return default;
-		}
-
-		return factoryResult.Value;
+		
+		return property.TryAccept(factoryMethod.Invoke(rawValue), out var result) ? result : default;
 	}
 
     /// <summary>
@@ -428,7 +351,7 @@ public static class FactoryMapExtensions
     public static TProperty Map<TParameters, TProperty, TValue>(
 		this RequiredStructWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, TValue?> value,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : struct
 		where TValue : struct
@@ -442,14 +365,7 @@ public static class FactoryMapExtensions
 			return property.DefaultValue;
 		}
 
-		CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawValue.Value);
-		if (factoryResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(factoryResult);
-			return default;
-		}
-
-		return factoryResult.Value;
+		return property.TryAccept(factoryMethod.Invoke(rawValue.Value), out var result) ? result : default;
 	}
 
     #endregion
@@ -469,7 +385,7 @@ public static class FactoryMapExtensions
     public static IEnumerable<TProperty>? MapEach<TParameters, TProperty, TValue>(
 		this OptionalListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<TValue>?> values,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : notnull
 	{
@@ -486,15 +402,13 @@ public static class FactoryMapExtensions
 		var anyFailed = false;
 		foreach (var rawProperty in rawValues)
 		{
-			CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawProperty);
-			if (factoryResult.HasFailed)
+			if (!property.TryAccept(factoryMethod.Invoke(rawProperty), out var result))
 			{
-				property.ValidationResult.InheritFailure(factoryResult);
 				anyFailed = true;
 				continue;
 			}
 
-			resultProperties.Add(factoryResult.Value);
+			resultProperties.Add(result);
 		}
 
 		return anyFailed ? null : resultProperties;
@@ -513,7 +427,7 @@ public static class FactoryMapExtensions
     public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
 		this RequiredListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<TValue>?> values,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : notnull
 	{
@@ -523,7 +437,7 @@ public static class FactoryMapExtensions
 		
 		if (rawValues is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return null!;
 		}
 
@@ -531,15 +445,13 @@ public static class FactoryMapExtensions
 		var  anyFailed = false;
 		foreach (var rawProperty in rawValues)
 		{
-			CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawProperty);
-			if (factoryResult.HasFailed)
+			if (!property.TryAccept(factoryMethod.Invoke(rawProperty), out var result))
 			{
-				property.ValidationResult.InheritFailure(factoryResult);
 				anyFailed = true;
 				continue;
 			}
 
-			resultProperties.Add(factoryResult.Value);
+			resultProperties.Add(result);
 		}
 
 		return anyFailed ? null! : resultProperties;
@@ -558,7 +470,7 @@ public static class FactoryMapExtensions
 	public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
 		this RequiredListWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<TValue>?> values,
-		Func<TValue, CanFail<TProperty>> factoryMethod)
+		Func<TValue, Validated<TProperty>> factoryMethod)
 		where TParameters : notnull
 		where TProperty : notnull
 	{
@@ -568,22 +480,20 @@ public static class FactoryMapExtensions
 		
 		if (rawValues is null)
 		{
-			return property.DefaultList;
+			return property.DefaultValue;
 		}
 
 		List<TProperty> resultProperties = [];
 		var anyFailed = false;
 		foreach (var rawProperty in rawValues)
 		{
-			CanFail<TProperty> factoryResult = factoryMethod.Invoke(rawProperty);
-			if (factoryResult.HasFailed)
+			if (!property.TryAccept(factoryMethod.Invoke(rawProperty), out var result))
 			{
-				property.ValidationResult.InheritFailure(factoryResult);
 				anyFailed = true;
 				continue;
 			}
 
-			resultProperties.Add(factoryResult.Value);
+			resultProperties.Add(result);
 		}
 
 		return anyFailed ? null! : resultProperties;

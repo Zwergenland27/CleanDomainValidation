@@ -95,7 +95,7 @@ public static class ConstructorMapExtensions
         
         if (rawValue is null)
         {
-            property.ValidationResult.Failed(property.MissingError);
+            property.Invalid.Add(property.MissingError);
             return null!;
         }
 
@@ -126,7 +126,7 @@ public static class ConstructorMapExtensions
         
         if (rawValue is null)
         {
-            property.ValidationResult.Failed(property.MissingError);
+            property.Invalid.Add(property.MissingError);
             return null!;
         }
 
@@ -281,7 +281,7 @@ public static class ConstructorMapExtensions
         
         if (rawValue is null)
         {
-            property.ValidationResult.Failed(property.MissingError);
+            property.Invalid.Add(property.MissingError);
             return default;
         }
 
@@ -312,7 +312,7 @@ public static class ConstructorMapExtensions
         
         if (rawValue is null)
         {
-            property.ValidationResult.Failed(property.MissingError);
+            property.Invalid.Add(property.MissingError);
             return default;
         }
 
@@ -443,7 +443,7 @@ public static class ConstructorMapExtensions
         
         if (rawValues is null)
         {
-            return property.DefaultList;
+            return property.DefaultValue;
         }
 
         List<TProperty> resultProperties = [];
@@ -480,7 +480,7 @@ public static class ConstructorMapExtensions
         
         if (rawValues is null)
         {
-            property.ValidationResult.Failed(property.MissingError);
+            property.Invalid.Add(property.MissingError);
             return null!;
         }
 

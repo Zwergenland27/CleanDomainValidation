@@ -36,14 +36,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null;
 	}
 
     /// <summary>
@@ -71,14 +65,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null;
 	}
 
     /// <summary>
@@ -98,7 +86,7 @@ public static class ComplexMapExtensions
 		TPropertyParameters? builderParameters = propertyParameters.Invoke(property.Parameters);
 		if (builderParameters is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			property.NameStack.Pop();
 			return null!;
 		}
@@ -108,13 +96,7 @@ public static class ComplexMapExtensions
 		
 		property.NameStack.Pop();
 		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null!;
-		}
-		
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null!;
 	}
 
     /// <summary>
@@ -134,7 +116,7 @@ public static class ComplexMapExtensions
 		TPropertyParameters? builderParameters = propertyParameters.Invoke(property.Parameters);
 		if (builderParameters is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			property.NameStack.Pop();
 			return null!;
 		}
@@ -144,13 +126,7 @@ public static class ComplexMapExtensions
 		
 		property.NameStack.Pop();
 		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null!;
-		}
-
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null!;
 	}
     
     /// <summary>
@@ -178,14 +154,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null!;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null!;
 	}
 
     /// <summary>
@@ -213,14 +183,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null!;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null!;
 	}
 
     #endregion
@@ -252,14 +216,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null;
 	}
 
     /// <summary>
@@ -287,14 +245,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return null;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : null;
 	}
 
     /// <summary>
@@ -314,7 +266,7 @@ public static class ComplexMapExtensions
 		TPropertyParameters? builderParameters = propertyParameters.Invoke(property.Parameters);
 		if (builderParameters is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			property.NameStack.Pop();
 			return default;
 		}
@@ -323,14 +275,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return default;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : default;
 	}
 
     /// <summary>
@@ -350,7 +296,7 @@ public static class ComplexMapExtensions
 		TPropertyParameters? builderParameters = propertyParameters.Invoke(property.Parameters);
 		if (builderParameters is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			property.NameStack.Pop();
 			return default;
 		}
@@ -359,14 +305,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return default;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : default;
 	}
     
     /// <summary>
@@ -394,14 +334,8 @@ public static class ComplexMapExtensions
 		var buildResult = propertyBuilder.Invoke(builder).Build();
 		
 		property.NameStack.Pop();
-		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return default;
-		}
 
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : default;
 	}
 
     /// <summary>
@@ -430,13 +364,7 @@ public static class ComplexMapExtensions
 		
 		property.NameStack.Pop();
 		
-		if (buildResult.HasFailed)
-		{
-			property.ValidationResult.InheritFailure(buildResult);
-			return default;
-		}
-
-		return buildResult.Value;
+		return property.TryAccept(buildResult, out var result) ? result : default;
 	}
 
     #endregion
@@ -466,18 +394,19 @@ public static class ComplexMapExtensions
 
 		List<TProperty> resultProperties = [];
 		var anyFailed = false;
-		foreach(var rawProperty in builderParameters)
+		foreach (var (index, rawProperty) in builderParameters.Index())
 		{
+			property.NameStack.PushIndex(index);
 			var builder = new RequiredPropertyBuilder<TPropertyParameters, TProperty>(rawProperty, property.NameStack);
 			var buildResult = propertyBuilder.Invoke(builder).Build();
+			property.NameStack.Pop();
 			
-			if (buildResult.HasFailed)
+			if (!property.TryAccept(buildResult, out var result))
 			{
-				property.ValidationResult.InheritFailure(buildResult);
 				anyFailed = true;
 				continue;
 			}
-			resultProperties.Add(buildResult.Value);
+			resultProperties.Add(result);
 		}
 		
 		property.NameStack.Pop();
@@ -501,25 +430,26 @@ public static class ComplexMapExtensions
 		IEnumerable<TPropertyParameters>? builderParameters = propertyParameters.Invoke(property.Parameters);
 		if (builderParameters is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			property.NameStack.Pop();
 			return null!;
 		}
 
 		List<TProperty> resultProperties = [];
 		var anyFailed = false;
-		foreach (var rawProperty in builderParameters)
+		foreach (var (index, rawProperty) in builderParameters.Index())
 		{
+			property.NameStack.PushIndex(index);
 			var builder = new RequiredPropertyBuilder<TPropertyParameters, TProperty>(rawProperty, property.NameStack);
 			var buildResult = propertyBuilder.Invoke(builder).Build();
+			property.NameStack.Pop();
 			
-			if (buildResult.HasFailed)
+			if (!property.TryAccept(buildResult, out var result))
 			{
-				property.ValidationResult.InheritFailure(buildResult);
 				anyFailed = true;
 				continue;
 			}
-			resultProperties.Add(buildResult.Value);
+			resultProperties.Add(result);
 		}
 		
 		property.NameStack.Pop();
@@ -544,23 +474,24 @@ public static class ComplexMapExtensions
 		if (builderParameters is null)
 		{
 			property.NameStack.Pop();
-			return property.DefaultList;
+			return property.DefaultValue;
 		}
 
 		List<TProperty> resultProperties = [];
 		var anyFailed = false;
-		foreach (var rawProperty in builderParameters)
+		foreach (var (index, rawProperty) in builderParameters.Index())
 		{
+			property.NameStack.PushIndex(index);
 			var builder = new RequiredPropertyBuilder<TPropertyParameters, TProperty>(rawProperty, property.NameStack);
 			var buildResult = propertyBuilder.Invoke(builder).Build();
+			property.NameStack.Pop();
 			
-			if (buildResult.HasFailed)
+			if (!property.TryAccept(buildResult, out var result))
 			{
-				property.ValidationResult.InheritFailure(buildResult);
 				anyFailed = true;
 				continue;
 			}
-			resultProperties.Add(buildResult.Value);
+			resultProperties.Add(result);
 		}
 		
 		property.NameStack.Pop();

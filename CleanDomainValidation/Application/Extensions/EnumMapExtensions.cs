@@ -20,7 +20,7 @@ public static class EnumMapExtensions
     public static TProperty? Map<TParameters, TProperty>(
 		this OptionalEnumProperty<TParameters, TProperty> property,
 		Func<TParameters, string?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -35,7 +35,7 @@ public static class EnumMapExtensions
 
 		if(!Enum.TryParse(rawEnum, out TProperty enumResult))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return null;
 		}
 
@@ -51,7 +51,7 @@ public static class EnumMapExtensions
     public static TProperty Map<TParameters, TProperty>(
 		this RequiredEnumProperty<TParameters, TProperty> property,
 		Func<TParameters, string?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -61,13 +61,13 @@ public static class EnumMapExtensions
 		
 		if (rawEnum is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
 		if (!Enum.TryParse(rawEnum, out TProperty enumResult))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
@@ -83,7 +83,7 @@ public static class EnumMapExtensions
 	public static TProperty Map<TParameters, TProperty>(
 		this RequiredEnumWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, string?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -98,7 +98,7 @@ public static class EnumMapExtensions
 
 		if (!Enum.TryParse(rawEnum, out TProperty enumResult))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
@@ -114,7 +114,7 @@ public static class EnumMapExtensions
     public static TProperty? Map<TParameters, TProperty>(
 		this OptionalEnumProperty<TParameters, TProperty> property,
 		Func<TParameters, int?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -129,7 +129,7 @@ public static class EnumMapExtensions
 
 		if (!Enum.IsDefined(typeof(TProperty), rawEnum.Value))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return null;
 		}
 
@@ -145,7 +145,7 @@ public static class EnumMapExtensions
     public static TProperty Map<TParameters, TProperty>(
 		this RequiredEnumProperty<TParameters, TProperty> property,
 		Func<TParameters, int?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -155,13 +155,13 @@ public static class EnumMapExtensions
 		
 		if (rawEnum is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
 		if (!Enum.IsDefined(typeof(TProperty), rawEnum.Value))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
@@ -177,7 +177,7 @@ public static class EnumMapExtensions
 	public static TProperty Map<TParameters, TProperty>(
 		this RequiredEnumWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, int?> value,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -192,7 +192,7 @@ public static class EnumMapExtensions
 
 		if (!Enum.IsDefined(typeof(TProperty), rawEnum.Value))
 		{
-			property.ValidationResult.Failed(invalidEnumError);
+			property.Invalid.Add(invalidEnumError);
 			return default;
 		}
 
@@ -212,7 +212,7 @@ public static class EnumMapExtensions
     public static IEnumerable<TProperty>? MapEach<TParameters, TProperty>(
 		this OptionalListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<string>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -231,7 +231,7 @@ public static class EnumMapExtensions
         {
 			if (!Enum.TryParse(rawEnum, out TProperty enumResult))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}
@@ -251,7 +251,7 @@ public static class EnumMapExtensions
     public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
 		this RequiredListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<string>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -261,7 +261,7 @@ public static class EnumMapExtensions
 		
 		if (rawEnums is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(invalidEnumError);
 			return null!;
 		}
 
@@ -271,7 +271,7 @@ public static class EnumMapExtensions
 		{
 			if (!Enum.TryParse(rawEnum, out TProperty enumResult))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}
@@ -291,7 +291,7 @@ public static class EnumMapExtensions
 	public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
 		this RequiredListWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<string>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -301,7 +301,7 @@ public static class EnumMapExtensions
 		
 		if (rawEnums is null)
 		{
-			return property.DefaultList;
+			return property.DefaultValue;
 		}
 
 		List<TProperty> resultEnums = [];
@@ -310,7 +310,7 @@ public static class EnumMapExtensions
 		{
 			if (!Enum.TryParse(rawEnum, out TProperty enumResult))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}
@@ -330,7 +330,7 @@ public static class EnumMapExtensions
     public static IEnumerable<TProperty>? MapEach<TParameters, TProperty>(
 		this OptionalListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<int>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -349,7 +349,7 @@ public static class EnumMapExtensions
 		{
 			if (!Enum.IsDefined(typeof(TProperty), rawEnum))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}
@@ -369,7 +369,7 @@ public static class EnumMapExtensions
     public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
 		this RequiredListProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<int>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -379,7 +379,7 @@ public static class EnumMapExtensions
 		
 		if (rawEnums is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(invalidEnumError);
 			return null!;
 		}
 
@@ -389,7 +389,7 @@ public static class EnumMapExtensions
 		{
 			if (!Enum.IsDefined(typeof(TProperty), rawEnum))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}
@@ -409,7 +409,7 @@ public static class EnumMapExtensions
 	public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
 		this RequiredListWithDefaultProperty<TParameters, TProperty> property,
 		Func<TParameters, IEnumerable<int>?> values,
-		Error invalidEnumError)
+		Violation invalidEnumError)
 		where TParameters : notnull
 		where TProperty : struct
 	{
@@ -419,7 +419,7 @@ public static class EnumMapExtensions
 		
 		if (rawEnums is null)
 		{
-			return property.DefaultList;
+			return property.DefaultValue;
 		}
 
 		List<TProperty> resultEnums = [];
@@ -428,7 +428,7 @@ public static class EnumMapExtensions
 		{
 			if (!Enum.IsDefined(typeof(TProperty), rawEnum))
 			{
-				property.ValidationResult.Failed(invalidEnumError);
+				property.Invalid.Add(invalidEnumError);
 				anyFailed = true;
 				continue;
 			}

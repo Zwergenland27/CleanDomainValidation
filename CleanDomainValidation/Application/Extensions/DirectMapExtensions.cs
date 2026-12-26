@@ -52,7 +52,7 @@ public static class DirectMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return null!;
 		}
 
@@ -130,7 +130,7 @@ public static class DirectMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return default;
 		}
 
@@ -208,7 +208,7 @@ public static class DirectMapExtensions
 		
 		if (rawValue is null)
 		{
-			property.ValidationResult.Failed(property.MissingError);
+			property.Invalid.Add(property.MissingError);
 			return null!;
 		}
 
@@ -235,7 +235,7 @@ public static class DirectMapExtensions
 		
 		if (rawValue is null)
 		{
-			return property.DefaultList;
+			return property.DefaultValue;
 		}
 
 		return rawValue;
