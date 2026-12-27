@@ -24,18 +24,23 @@ public sealed class Request<TParameters> where TParameters : notnull
         Json = json;
         _options = options;
     }
-    
+
     /// <summary>
     /// Convert a field to <typeparamref name="TValue"/>
     /// </summary>
-    internal Field<TValue> Read<TValue>(LambdaExpression field) where TValue : notnull =>
-        Find(field) switch
+    internal Field<TValue> Read<TValue>(LambdaExpression field)
+        where TValue : notnull
+    {
+        EnsureSupported<TValue>();
+        
+        return Find(field) switch
         {
             JsonElement element => Convert<TValue>(element),
             Missing missing => missing,
             InvalidType invalidType => invalidType
         };
-    
+    }
+
     /// <summary>
     /// Wrap a nested object, its fields will be converted by the nested builder
     /// </summary>
@@ -46,12 +51,16 @@ public sealed class Request<TParameters> where TParameters : notnull
             Missing missing => missing,
             InvalidType invalidType => invalidType
         };
-    
+
     /// <summary>
     /// Convert every element of a list on its own
     /// </summary>
-    internal Field<IReadOnlyList<Field<TValue>>> ReadEach<TValue>(LambdaExpression field) where TValue : notnull =>
-        ReadList(field, Convert<TValue>);
+    internal Field<IReadOnlyList<Field<TValue>>> ReadEach<TValue>(LambdaExpression field)
+        where TValue : notnull
+    {
+        EnsureSupported<TValue>();
+        return ReadList(field, Convert<TValue>);
+    }
     
     /// <summary>
     /// Wrap every object of a list
@@ -82,7 +91,7 @@ public sealed class Request<TParameters> where TParameters : notnull
             //Handled the same way as null
         }
         
-        return new InvalidType(JsonDescription.WrongType<TValue>(element, _options));
+        return new InvalidType(JsonDescription.WrongType(JsonDescription.GetExpectedType(typeof(TValue)), element));
     }
     
     /// <summary>
@@ -160,5 +169,11 @@ public sealed class Request<TParameters> where TParameters : notnull
                 $"\"{field}\" has its own json converter. Set the converter on the type or in the json options instead.");
         }
         return property.Name;
+    }
+    
+    //Also checked if the field is missing, so that a wrong type is noticed with the first request
+    private static void EnsureSupported<TValue>()
+    {
+        if (!typeof(TValue).IsEnum) JsonDescription.GetExpectedType(typeof(TValue));
     }
 }
