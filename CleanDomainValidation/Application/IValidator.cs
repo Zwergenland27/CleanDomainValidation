@@ -3,8 +3,9 @@
 /// <summary>
 /// Builder for validating <typeparamref name="TParameters"/> and mapping it to a request of type <typeparamref name="TRequest"/>
 /// </summary>
-public interface IRequestBuilder<TParameters, TRequest>
-	where TRequest : IRequest
+public interface IValidator<TParameters, TRequest>
+	where TParameters: notnull
+	where TRequest : notnull
 
 {
 	/// <summary>

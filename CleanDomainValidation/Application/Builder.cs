@@ -8,7 +8,7 @@ namespace CleanDomainValidation.Application;
 /// Builder for creating a validated request of type <typeparamref name="TRequest"/>
 /// </summary>
 public class Builder<TRequest>
-	where TRequest : IRequest
+	where TRequest : notnull
 {
 	private readonly string _prefix;
 
@@ -41,7 +41,7 @@ public class Builder<TRequest>
 /// Builder that maps parameters <typeparamref name="TParameters"/> to the request <typeparamref name="TRequest"/>
 /// </summary>
 public sealed class Builder<TParameters, TRequest>
-	where TRequest : IRequest
+	where TRequest : notnull
 {
 	private readonly TParameters _parameters;
 	private readonly string _prefix;
@@ -57,7 +57,7 @@ public sealed class Builder<TParameters, TRequest>
 	/// <remarks>
 	/// Use this if the request builder needs additional values, for example from the url
 	/// </remarks>
-	public Validated<TRequest> BuildUsing(IRequestBuilder<TParameters, TRequest> builder)
+	public Validated<TRequest> BuildUsing(IValidator<TParameters, TRequest> builder)
 	{
 		var nameStack = new NameStack(_prefix);
 		return builder.Configure(new RequiredPropertyBuilder<TParameters, TRequest>(_parameters, nameStack)).Build();
