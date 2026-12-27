@@ -13,6 +13,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	private readonly TParameters _parameters;
 	private readonly List<ValidatableProperty> _properties = [];
 	private readonly NameStack _nameStack;
+	private readonly int _depth;
 
     /// <summary>
     /// List of properties that have been added to the builder and will be validated
@@ -23,6 +24,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	{
 		_parameters = parameters;
 		_nameStack = nameStack;
+		_depth = nameStack.Depth;
 	}
 
 	/// <summary>
@@ -74,6 +76,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	private Property<TParameters, TProperty> Add<TProperty>(string name)
 		where TProperty : notnull
 	{
+		EnsureMapped();
 		_nameStack.PushProperty(name);
 		var property = new Property<TParameters, TProperty>(_parameters, _nameStack);
 		_properties.Add(property);
@@ -104,8 +107,17 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	
 	private protected Invalid CollectViolations()
 	{
+		EnsureMapped();
 		var invalid = new Invalid();
 		foreach (var property in _properties) invalid.Add(property.Invalid);
 		return invalid;
+	}
+	
+	//A property stays on the name stack until it is mapped, the following properties would get a wrong name
+	private void EnsureMapped()
+	{
+		if (_nameStack.Depth <= _depth) return;
+		throw new InvalidOperationException(
+			$"Property \"{_nameStack.CurrentName}\" must be mapped before the next property is configured or the request is built.");
 	}
 }

@@ -84,7 +84,7 @@ public sealed class Request<TParameters> where TParameters : notnull
         
         try
         {
-            if (element.Deserialize<TValue>(_options) is { } value) return value;
+            if (element.Deserialize<TValue>(_options) is { } value && IsFinite(value)) return value;
         }
         catch (JsonException)
         {
@@ -176,4 +176,12 @@ public sealed class Request<TParameters> where TParameters : notnull
     {
         if (!typeof(TValue).IsEnum) JsonDescription.GetExpectedType(typeof(TValue));
     }
+    
+    //Numbers that are too big are read as infinity instead of failing
+    private static bool IsFinite<TValue>(TValue value) => value switch
+    {
+        double number => double.IsFinite(number),
+        float number => float.IsFinite(number),
+        _ => true
+    };
 }

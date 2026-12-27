@@ -10,6 +10,9 @@ public class NameStack
     private readonly Stack<INameStackEntry> _propertyNamesStack;
     private readonly string _prefix;
     
+    internal int Depth => _propertyNamesStack.Count;
+    internal string CurrentName => GetCurrentName();
+    
     internal NameStack(string prefix)
     {
         _prefix = prefix;

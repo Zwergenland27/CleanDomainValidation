@@ -5,7 +5,7 @@ namespace CleanDomainValidation.Application;
 /// <summary>
 /// Property that must be set in the request
 /// </summary>
-public sealed class RequiredProperty<TParameters, TProperty> : DefiniteProperty<TParameters, TProperty>
+public sealed class RequiredProperty<TParameters, TProperty> : MappableProperty<TParameters>
     where TParameters : notnull
     where TProperty : notnull
 {
@@ -16,9 +16,20 @@ public sealed class RequiredProperty<TParameters, TProperty> : DefiniteProperty<
         _missing = missing;
     }
     
-    private protected override TProperty OnMissing()
+    internal TProperty Accept<TValue>(
+        Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
+        where TValue : notnull
     {
-        Invalid.Add(_missing);
-        return default!;
+        switch (Resolve(field, convert, invalidType))
+        {
+            case TProperty value:
+                return value;
+            case Missing:
+                Invalid.Add(_missing);
+                return default!;
+            default: 
+                //The result won't be used, because the request object is not created if there are violations
+                return default!;
+        }
     }
 }
