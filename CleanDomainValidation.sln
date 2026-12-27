@@ -7,6 +7,8 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "CleanDomainValidation", "Cl
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "Tests", "Tests\Tests.csproj", "{6B10A979-7447-4D71-BEA4-D53FA037C69C}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CleanDomainValidation.AspNetCore", "CleanDomainValidation.AspNetCore\CleanDomainValidation.AspNetCore.csproj", "{D9C3B78C-E637-4DE5-A0D4-AE7587BB4DFC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -21,6 +23,10 @@ Global
 		{6B10A979-7447-4D71-BEA4-D53FA037C69C}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{6B10A979-7447-4D71-BEA4-D53FA037C69C}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{6B10A979-7447-4D71-BEA4-D53FA037C69C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D9C3B78C-E637-4DE5-A0D4-AE7587BB4DFC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D9C3B78C-E637-4DE5-A0D4-AE7587BB4DFC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D9C3B78C-E637-4DE5-A0D4-AE7587BB4DFC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D9C3B78C-E637-4DE5-A0D4-AE7587BB4DFC}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

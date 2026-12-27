@@ -31,11 +31,11 @@ public sealed class Request<TParameters> where TParameters : notnull
     internal Field<TValue> Read<TValue>(LambdaExpression field)
         where TValue : notnull
     {
-        EnsureSupported<TValue>();
+        JsonFieldReader.EnsureSupported<TValue>();
         
         return Find(field) switch
         {
-            JsonElement element => Convert<TValue>(element),
+            JsonElement element => JsonFieldReader.Read<TValue>(element, _options),
             Missing missing => missing,
             InvalidType invalidType => invalidType
         };
@@ -58,8 +58,8 @@ public sealed class Request<TParameters> where TParameters : notnull
     internal Field<IReadOnlyList<Field<TValue>>> ReadEach<TValue>(LambdaExpression field)
         where TValue : notnull
     {
-        EnsureSupported<TValue>();
-        return ReadList(field, Convert<TValue>);
+        JsonFieldReader.EnsureSupported<TValue>();
+        return ReadList(field, element => JsonFieldReader.Read<TValue>(element, _options));
     }
     
     /// <summary>
@@ -77,49 +77,6 @@ public sealed class Request<TParameters> where TParameters : notnull
             Missing missing => missing,
             InvalidType invalidType => invalidType
         };
-    
-    private Field<TValue> Convert<TValue>(JsonElement element) where TValue : notnull
-    {
-        if (typeof(TValue).IsEnum) return ConvertEnum<TValue>(element);
-        
-        try
-        {
-            if (element.Deserialize<TValue>(_options) is { } value && IsFinite(value)) return value;
-        }
-        catch (JsonException)
-        {
-            //Handled the same way as null
-        }
-        
-        return new InvalidType(JsonDescription.WrongType(JsonDescription.GetExpectedType(typeof(TValue)), element));
-    }
-    
-    /// <summary>
-    /// The name of an enum value is always accepted. Numbers are only accepted if the json options allow them.
-    /// </summary>
-    private Field<TValue> ConvertEnum<TValue>(JsonElement element) where TValue : notnull
-    {
-        var values = JsonDescription.GetEnumValues<TValue>(_options);
-        var isFlags = typeof(TValue).IsDefined(typeof(FlagsAttribute), false);
-        if (element.ValueKind is JsonValueKind.String && !isFlags)
-        {
-            foreach (var (name, value) in values)
-            {
-                if (name.Equals(element.GetString(), StringComparison.OrdinalIgnoreCase)) return value;
-            }
-            return new InvalidType(JsonDescription.WrongEnumValue(element, values.Keys));
-        }
-        try
-        {
-            //Numbers are converted even if there is no enum value for them
-            if (element.Deserialize<TValue>(_options) is { } value && (isFlags || Enum.IsDefined(typeof(TValue), value))) return value;
-        }
-        catch (JsonException)
-        {
-            //Handled the same way as undefined values
-        }
-        return new InvalidType(JsonDescription.WrongEnumValue(element, values.Keys));
-    }
     
     private Field<Request<TNested>> Wrap<TNested>(JsonElement element) where TNested : notnull =>
         element.ValueKind is JsonValueKind.Object
@@ -170,18 +127,4 @@ public sealed class Request<TParameters> where TParameters : notnull
         }
         return property.Name;
     }
-    
-    //Also checked if the field is missing, so that a wrong type is noticed with the first request
-    private static void EnsureSupported<TValue>()
-    {
-        if (!typeof(TValue).IsEnum) JsonDescription.GetExpectedType(typeof(TValue));
-    }
-    
-    //Numbers that are too big are read as infinity instead of failing
-    private static bool IsFinite<TValue>(TValue value) => value switch
-    {
-        double number => double.IsFinite(number),
-        float number => float.IsFinite(number),
-        _ => true
-    };
 }

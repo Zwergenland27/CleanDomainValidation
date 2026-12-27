@@ -10,189 +10,140 @@ public static class ValueMapExtensions
     #region Direct
     
     /// <summary>
-    /// Use a value that is already available, for example from the url
+    /// Use the value directly
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
     public static TProperty MapValue<TParameters, TProperty>(
         this RequiredProperty<TParameters, TProperty> property,
-        TProperty value)
+        RequestValue<TProperty> value)
         where TParameters : notnull
         where TProperty : notnull =>
-        property.Accept(ToField(value), result => result);
+        property.Accept(value.Read(), result => result);
     
     /// <summary>
-    /// Use a value that is already available, for example from the url
+    /// Use the value directly
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
     public static TProperty MapValue<TParameters, TProperty>(
         this PropertyWithDefault<TParameters, TProperty> property,
-        TProperty? value)
+        RequestValue<TProperty>? value)
         where TParameters : notnull
-        where TProperty : class =>
-        property.Accept(ToField(value), result => result);
+        where TProperty : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), result => result);
     
     /// <summary>
-    /// Use a value that is already available, for example from the url
+    /// Use the value directly
     /// </summary>
-    public static TProperty MapValue<TParameters, TProperty>(
-        this PropertyWithDefault<TParameters, TProperty> property,
-        TProperty? value)
-        where TParameters : notnull
-        where TProperty : struct =>
-        property.Accept(ToField(value), result => result);
-    
-    /// <summary>
-    /// Use a value that is already available, for example from the url
-    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
     public static TProperty? MapValue<TParameters, TProperty>(
         this OptionalProperty<TParameters, TProperty> property,
-        TProperty? value)
+        RequestValue<TProperty>? value)
         where TParameters : notnull
         where TProperty : class =>
-        property.Accept(ToField(value), result => result) is TProperty mapped ? mapped : null;
-    
-    /// <summary>
-    /// Use a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TProperty? value)
-        where TParameters : notnull
-        where TProperty : struct =>
-        property.Accept(ToField(value), result => result) is TProperty mapped ? mapped : null;
+        property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null;
 
     #endregion
     
     #region Constructor
     
     /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
+    /// Create the property from the value with its constructor
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="constructor">Creates the property from the value</param>
     public static TProperty MapValue<TParameters, TProperty, TValue>(
         this RequiredProperty<TParameters, TProperty> property,
-        TValue value,
+        RequestValue<TValue> value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(ToField(value), result => constructor(result));
+        property.Accept(value.Read(), result => constructor(result));
     
     /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
+    /// Create the property from the value with its constructor
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="constructor">Creates the property from the value</param>
     public static TProperty MapValue<TParameters, TProperty, TValue>(
         this PropertyWithDefault<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : notnull
-        where TValue : class =>
-        property.Accept(ToField(value), result => constructor(result));
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), result => constructor(result));
     
     /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
+    /// Create the property from the value with its constructor
     /// </summary>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
-        this PropertyWithDefault<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, TProperty> constructor)
-        where TParameters : notnull
-        where TProperty : notnull
-        where TValue : struct =>
-        property.Accept(ToField(value), result => constructor(result));
-    
-    /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
-    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="constructor">Creates the property from the value</param>
     public static TProperty? MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : class
-        where TValue : class =>
-        property.Accept(ToField(value), result => constructor(result)) is TProperty mapped ? mapped : null;
-    
-    /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, TProperty> constructor)
-        where TParameters : notnull
-        where TProperty : class
-        where TValue : struct =>
-        property.Accept(ToField(value), result => constructor(result)) is TProperty mapped ? mapped : null;
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null;
     
     #endregion
     
     #region Factory
     
     /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
+    /// Create the property from the value with a factory method that can fail
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
     public static TProperty MapValue<TParameters, TProperty, TValue>(
         this RequiredProperty<TParameters, TProperty> property,
-        TValue value,
+        RequestValue<TValue> value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(ToField(value), factoryMethod);
+        property.Accept(value.Read(), factoryMethod);
     
     /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
+    /// Create the property from the value with a factory method that can fail
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
     public static TProperty MapValue<TParameters, TProperty, TValue>(
         this PropertyWithDefault<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : notnull
-        where TValue : class =>
-        property.Accept(ToField(value), factoryMethod);
-    
-    /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
-        this PropertyWithDefault<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, Validated<TProperty>> factoryMethod)
-        where TParameters : notnull
-        where TProperty : notnull
-        where TValue : struct =>
-        property.Accept(ToField(value), factoryMethod);
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), factoryMethod);
 
     /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
+    /// Create the property from the value with a factory method that can fail
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
     public static TProperty? MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : class
-        where TValue : class =>
-        property.Accept(ToField(value), factoryMethod) is TProperty mapped ? mapped : null;
-
-    /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, Validated<TProperty>> factoryMethod)
-        where TParameters : notnull
-        where TProperty : class
-        where TValue : struct =>
-        property.Accept(ToField(value), factoryMethod) is TProperty mapped ? mapped : null;
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null;
     
     #endregion
-    
-    internal static Field<TValue> ToField<TValue>(TValue? value) where TValue : notnull =>
-        value is null ? new Missing() : value;
-    internal static Field<TValue> ToField<TValue>(TValue? value) where TValue : struct =>
-        value is null ? new Missing() : value.Value;
 }
 
 /// <summary>
@@ -200,59 +151,57 @@ public static class ValueMapExtensions
 /// </summary>
 public static class OptionalValueMapExtensions
 {
+    #region Direct
+    
+    /// <summary>
+    /// Use the value directly
+    /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    public static TProperty? MapValue<TParameters, TProperty>(
+        this OptionalProperty<TParameters, TProperty> property,
+        RequestValue<TProperty>? value)
+        where TParameters : notnull
+        where TProperty : struct =>
+        property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null;
+    
+    #endregion
+    
     #region Constructor
     
     /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
+    /// Create the property from the value with its constructor
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="constructor">Creates the property from the value</param>
     public static TProperty? MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : struct
-        where TValue : class =>
-        property.Accept(ValueMapExtensions.ToField(value), result => constructor(result)) is TProperty mapped ? mapped : null;
-    
-    /// <summary>
-    /// Create the property with its constructor from a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, TProperty> constructor)
-        where TParameters : notnull
-        where TProperty : struct
-        where TValue : struct =>
-        property.Accept(ValueMapExtensions.ToField(value), result => constructor(result)) is TProperty mapped ? mapped : null;
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null;
     
     #endregion
     
     #region Factory
     
     /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
+    /// Create the property from the value with a factory method that can fail
     /// </summary>
+    /// <param name="property">Property to map</param>
+    /// <param name="value">Value of the request</param>
+    /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
     public static TProperty? MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
+        RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : struct
-        where TValue : class =>
-        property.Accept(ValueMapExtensions.ToField(value), factoryMethod) is TProperty mapped ? mapped : null;
-    
-    /// <summary>
-    /// Create the property with a factory method that can fail from a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TValue? value,
-        Func<TValue, Validated<TProperty>> factoryMethod)
-        where TParameters : notnull
-        where TProperty : struct
-        where TValue : struct =>
-        property.Accept(ValueMapExtensions.ToField(value), factoryMethod) is TProperty mapped ? mapped : null;
+        where TValue : notnull =>
+        property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null;
     
     #endregion
 }
