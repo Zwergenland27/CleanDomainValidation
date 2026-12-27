@@ -8,6 +8,7 @@ namespace CleanDomainValidation.Application.Extensions;
 /// </summary>
 public static class RequestMapEachExtensions
 {
+    #region Direct
     /// <summary>
     /// Map every element of a list that already has the type of the property
     /// </summary>
@@ -65,6 +66,10 @@ public static class RequestMapEachExtensions
                 property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
     
+    #endregion
+    
+    #region Constructor
+    
     /// <summary>
     /// Create every element of a list with its constructor
     /// </summary>
@@ -131,6 +136,10 @@ public static class RequestMapEachExtensions
                 property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
     
+    #endregion
+    
+    #region Factory
+    
     /// <summary>
     /// Create every element of a list with a factory method that can fail
     /// </summary>
@@ -148,7 +157,7 @@ public static class RequestMapEachExtensions
         where TValue : notnull =>
         property.Accept(
             property.Parameters.ReadEach<TValue>(field),
-            items => ConvertEach<TValue, TProperty>(
+            items => ConvertEach(
                 items, factoryMethod,
                 property.NameStack, invalidType),
             invalidType);
@@ -170,7 +179,7 @@ public static class RequestMapEachExtensions
         where TValue : notnull =>
         property.Accept(
             property.Parameters.ReadEach<TValue>(field),
-            items => ConvertEach<TValue, TProperty>(
+            items => ConvertEach(
                 items, factoryMethod,
                 property.NameStack, invalidType),
             invalidType);
@@ -192,10 +201,14 @@ public static class RequestMapEachExtensions
         where TValue : notnull =>
         property.Accept(
             property.Parameters.ReadEach<TValue>(field),
-            items => ConvertEach<TValue, TProperty>(
+            items => ConvertEach(
                 items, factoryMethod,
                 property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+    
+    #endregion
+    
+    #region Complex
     
     /// <summary>
     /// Map every object of a list with a nested builder
@@ -262,6 +275,8 @@ public static class RequestMapEachExtensions
                 items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
                 property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+    
+    #endregion
     
     private static Validated<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
         IReadOnlyList<Field<TValue>> items, Func<TValue, Validated<TProperty>> convert, NameStack nameStack, Violation? invalidType)

@@ -200,20 +200,6 @@ public static class ValueMapExtensions
 /// </summary>
 public static class OptionalValueMapExtensions
 {
-    #region Direct
-    
-    /// <summary>
-    /// Use a value that is already available, for example from the url
-    /// </summary>
-    public static TProperty? MapValue<TParameters, TProperty>(
-        this OptionalProperty<TParameters, TProperty> property,
-        TProperty? value)
-        where TParameters : notnull
-        where TProperty : struct =>
-        property.Accept(ValueMapExtensions.ToField(value), result => result) is TProperty mapped ? mapped : null;
-    
-    #endregion
-    
     #region Constructor
     
     /// <summary>
