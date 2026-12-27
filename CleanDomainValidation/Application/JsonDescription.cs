@@ -12,24 +12,44 @@ internal static class JsonDescription
     private const int MaxValueLength = 50;
     
     private static readonly JsonSchemaExporterOptions SchemaOptions = new() { TreatNullObliviousAsNonNullable = true };
-    
-    public static string WrongType<TValue>(JsonElement element, JsonSerializerOptions options) =>
-        WrongType(GetTypeName<TValue>(options), element);
-    
-    public static string WrongType(string expected, JsonElement element)
+
+    public static string WrongType<TValue>(JsonElement element, JsonSerializerOptions options)
     {
-        var actual = GetTypeName(element);
-        //For example text that is not a date or a number that is too big
-        return expected.Split(' ')[0] == actual
-            ? $"is not a valid {expected}."
-            : $"must be of type {expected}, but was {actual}.";
+        var schema = options.GetJsonSchemaAsNode(typeof(TValue), SchemaOptions) as JsonObject;
+        
+        string[] types = schema?["type"] switch
+        {
+            //Multiple allowed types for example ["string", "integer"]
+            JsonArray names => names
+                .Select(name => name!.GetValue<string>()).ToArray(),
+            JsonValue name => [name.GetValue<string>()],
+            //Types with their own converter have no schema
+            _ => [typeof(TValue).Name]
+        };
+        
+        return WrongType(types, schema?["format"]?.GetValue<string>(), element);
+    }
+    
+    public static string WrongType(string expected, JsonElement element) =>
+        WrongType([expected], null, element);
+    
+    private static string WrongType(
+        string[] expected, string? format, JsonElement element)
+    {
+        var actual = GetActualType(element);
+        var description = string.Join(" or ", expected)
+                          + (format is null ? "" : $" ({format})");
+
+        return expected.Contains(actual)
+            ? $"is not a valid {description}."
+            : $"must be of type {description}, but was {actual}.";
     }
     
     public static string WrongEnumValue(JsonElement element, IEnumerable<string> validValues)
     {
         var actual = element.ValueKind is JsonValueKind.String or JsonValueKind.Number
             ? Shorten(element.GetRawText())
-            : GetTypeName(element);
+            : GetActualType(element);
         return $"must be one of {string.Join(", ", validValues)}, but was {actual}.";
     }
     
@@ -48,25 +68,12 @@ internal static class JsonDescription
         return values;
     }
     
-    public static string GetTypeName(JsonElement element) => element.ValueKind switch
+    public static string GetActualType(JsonElement element) => element.ValueKind switch
     {
         JsonValueKind.Number => element.GetRawText().AsSpan().ContainsAny('.', 'e', 'E') ? "number" : "integer",
         JsonValueKind.True or JsonValueKind.False => "boolean",
         _ => element.ValueKind.ToString().ToLowerInvariant()
     };
-    
-    private static string GetTypeName<TValue>(JsonSerializerOptions options)
-    {
-        var schema = options.GetJsonSchemaAsNode(typeof(TValue), SchemaOptions) as JsonObject;
-        var type = schema?["type"] switch
-        {
-            JsonArray types => string.Join(" or ", types.Select(name => name!.GetValue<string>())),
-            JsonValue name => name.GetValue<string>(),
-            //Types with their own converter have no schema
-            _ => typeof(TValue).Name
-        };
-        return schema?["format"] is { } format ? $"{type} ({format})" : type;
-    }
     
     private static string Shorten(string value) =>
         value.Length <= MaxValueLength ? value : $"{value[..MaxValueLength]}...";

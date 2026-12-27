@@ -123,7 +123,7 @@ public sealed class Request<TParameters> where TParameters : notnull
         //Every field is reported, so that a request without required fields can't be valid
         if (Json.ValueKind is not JsonValueKind.Object)
         {
-            return new InvalidType($"can't be read, because the request must be of type object, but was {JsonDescription.GetTypeName(Json)}.");
+            return new InvalidType($"can't be read, because the request must be of type object, but was {JsonDescription.GetActualType(Json)}.");
         }
         if (!TryGetProperty(name, out var element) || element.ValueKind is JsonValueKind.Null) return new Missing();
         return element;
