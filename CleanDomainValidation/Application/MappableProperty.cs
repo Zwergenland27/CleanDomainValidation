@@ -36,9 +36,11 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
                     return TryAccept(convert(value), out var result) ? result : new Failed();
                 case Missing missing:
                     return missing;
-                default:
-                    Invalid.Add(invalidType ?? NameStack.InvalidTypeError);
+                case InvalidType {Reason: var reason}:
+                    Invalid.Add(invalidType ?? NameStack.CreateInvalidTypeError(reason));
                     return new Failed();
+                default:
+                    throw new InvalidOperationException("The field has not been initialized.");
             }
         }
         finally

@@ -189,7 +189,14 @@ public static class RequestMapEachExtensions
         foreach (var (index, item) in items.Index())
         {
             nameStack.PushIndex(index);
-            switch (item is TValue value ? convert(value) : invalidType ?? nameStack.InvalidTypeError)
+
+            var converted = item switch
+            {
+                TValue value => convert(value),
+                InvalidType { Reason: var reason } => invalidType ?? nameStack.CreateInvalidTypeError(reason),
+                _ => throw new InvalidOperationException("The element has not been initialized")
+            };
+            switch (converted)
             {
                 case TProperty property:
                     result.Add(property);

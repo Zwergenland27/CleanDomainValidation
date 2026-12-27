@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -63,35 +64,67 @@ public sealed class Request<TParameters> where TParameters : notnull
         Find(field) switch
         {
             JsonElement { ValueKind: JsonValueKind.Array } list => list.EnumerateArray().Select(read).ToList(),
-            JsonElement => new InvalidType(),
+            JsonElement element => new InvalidType(JsonDescription.WrongType("array", element)),
             Missing missing => missing,
             InvalidType invalidType => invalidType
         };
     
     private Field<TValue> Convert<TValue>(JsonElement element) where TValue : notnull
     {
+        if (typeof(TValue).IsEnum) return ConvertEnum<TValue>(element);
+        
         try
         {
-            return element.Deserialize<TValue>(_options) is { } value && IsDefined(value) ? value : new InvalidType();
+            if (element.Deserialize<TValue>(_options) is { } value) return value;
         }
         catch (JsonException)
         {
-            return new InvalidType();
+            //Handled the same way as null
         }
+        
+        return new InvalidType(JsonDescription.WrongType<TValue>(element, _options));
+    }
+    
+    /// <summary>
+    /// The name of an enum value is always accepted. Numbers are only accepted if the json options allow them.
+    /// </summary>
+    private Field<TValue> ConvertEnum<TValue>(JsonElement element) where TValue : notnull
+    {
+        var values = JsonDescription.GetEnumValues<TValue>(_options);
+        var isFlags = typeof(TValue).IsDefined(typeof(FlagsAttribute), false);
+        if (element.ValueKind is JsonValueKind.String && !isFlags)
+        {
+            foreach (var (name, value) in values)
+            {
+                if (name.Equals(element.GetString(), StringComparison.OrdinalIgnoreCase)) return value;
+            }
+            return new InvalidType(JsonDescription.WrongEnumValue(element, values.Keys));
+        }
+        try
+        {
+            //Numbers are converted even if there is no enum value for them
+            if (element.Deserialize<TValue>(_options) is { } value && (isFlags || Enum.IsDefined(typeof(TValue), value))) return value;
+        }
+        catch (JsonException)
+        {
+            //Handled the same way as undefined values
+        }
+        return new InvalidType(JsonDescription.WrongEnumValue(element, values.Keys));
     }
     
     private Field<Request<TNested>> Wrap<TNested>(JsonElement element) where TNested : notnull =>
-        element.ValueKind is JsonValueKind.Object ? new Request<TNested>(element, _options) : new InvalidType();
-    
-    //Numbers are converted to enums even if there is no member with this value
-    private static bool IsDefined<TValue>(TValue value) where TValue : notnull =>
-        value is not Enum || typeof(TValue).IsDefined(typeof(FlagsAttribute)) || Enum.IsDefined(typeof(TValue), value);
+        element.ValueKind is JsonValueKind.Object
+            ? new Request<TNested>(element, _options)
+            : new InvalidType(JsonDescription.WrongType("object", element));
     
     private Field<JsonElement> Find(LambdaExpression field)
     {
         var name = GetJsonName(field); 
         //Every field is reported, so that a request without required fields can't be valid
-        if (Json.ValueKind is not JsonValueKind.Object) return new InvalidType();
+        if (Json.ValueKind is not JsonValueKind.Object)
+        {
+            return new InvalidType($"can't be read, because the request must be of type object, but was {JsonDescription.GetTypeName(Json)}.");
+        }
         if (!TryGetProperty(name, out var element) || element.ValueKind is JsonValueKind.Null) return new Missing();
         return element;
     }

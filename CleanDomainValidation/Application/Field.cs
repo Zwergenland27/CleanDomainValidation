@@ -8,7 +8,8 @@ internal readonly record struct Missing;
 /// <summary>
 /// The field exists, but can't be converted to the expected type
 /// </summary>
-internal readonly record struct InvalidType;
+/// <param name="Reason">Explains what was expected, is appended to the name of the property</param>
+internal readonly record struct InvalidType(string Reason);
 
 /// <summary>
 /// At least one violation was added to the property

@@ -31,9 +31,9 @@ public class NameStack
     /// <summary>
     /// Violation for a property that can't be converted to the expected type
     /// </summary>
-    internal Violation InvalidTypeError => new(
+    internal Violation CreateInvalidTypeError(string reason) => new(
         GenerateErrorCode("InvalidType"),
-        $"Property \"{GetCurrentName()}\" has the wrong type in the request.");
+        $"Property \"{GetCurrentName()}\" {reason}");
 
     /// <summary>
     /// Push property with name <paramref name="name"/> on the stack
@@ -83,15 +83,10 @@ public class NameStack
         return$"Property \"{GetCurrentName()}\" is required but missing or null in the request.";
     }
 
-    private string GetCurrentName()
+    private string GetCurrentName() => _propertyNamesStack.Peek() switch
     {
-        var indices = "";
-        foreach (var entry in _propertyNamesStack)
-        {
-            if (entry is PropertyNameEntry property) return property.Name + indices;
-            if (entry is IndexEntry index) indices = $"[{index.Index}]{indices}";
-        }
-        
-        throw new InvalidOperationException("No property names available.");
-    }
+        PropertyNameEntry property => property.Name,
+        IndexEntry index => $"{((PropertyNameEntry)_propertyNamesStack.ElementAt(1)).Name}[{index.Index}]",
+        _ => throw new InvalidOperationException("Unknown name stack entry.")
+    };
 }
