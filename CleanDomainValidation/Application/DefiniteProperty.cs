@@ -23,21 +23,3 @@ public abstract class DefiniteProperty<TParameters, TProperty> : MappablePropert
             Failed => default!
         };
 }
-
-/// <summary>
-/// Property that uses a default value if it is not set in the request
-/// </summary>
-public abstract class DefinitePropertyWithDefault<TParameters, TProperty> : DefiniteProperty<TParameters, TProperty>
-    where TParameters : notnull
-    where TProperty : notnull
-{
-    internal TProperty DefaultValue { get; }
-    
-    private protected DefinitePropertyWithDefault(TParameters parameters, TProperty defaultValue, NameStack nameStack)
-        : base(parameters, nameStack)
-    {
-        DefaultValue = defaultValue;
-    }
-    
-    private protected override TProperty OnMissing() => DefaultValue;
-}

@@ -1,14 +1,14 @@
 namespace CleanDomainValidation.Application;
 
 /// <summary>
-/// Element on the name trace
+/// Part of the path to a property
 /// </summary>
 public interface INameStackEntry;
 
 /// <summary>
 /// Name of a property
 /// </summary>
-/// <param name="Name"></param>
+/// <param name="Name">Name of the property</param>
 public record PropertyNameEntry(string Name) : INameStackEntry;
 
 /// <summary>

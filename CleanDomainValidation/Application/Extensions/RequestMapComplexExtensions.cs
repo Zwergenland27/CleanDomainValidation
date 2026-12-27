@@ -1,6 +1,4 @@
 using System.Linq.Expressions;
-using CleanDomainValidation.Application.Classes;
-using CleanDomainValidation.Application.Structs;
 using CleanDomainValidation.Domain;
 
 namespace CleanDomainValidation.Application.Extensions;
@@ -23,16 +21,18 @@ public static class RequestMapComplexExtensions
     public static TProperty MapComplex<TParameters, TProperty, TNested>(
         this DefiniteProperty<Request<TParameters>, TProperty> property,
         Expression<Func<TParameters, TNested?>> field,
-        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
+        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>>
+            propertyBuilder,
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : notnull
         where TNested : class =>
         property.Accept(
             property.Parameters.ReadNested<TNested>(field),
-            nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            nested => propertyBuilder(
+                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
             invalidType);
-    
+
     /// <summary>
     /// Map a nested object with a nested builder
     /// </summary>
@@ -41,18 +41,26 @@ public static class RequestMapComplexExtensions
     /// <param name="propertyBuilder">Maps the fields of the nested object</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
     public static TProperty? MapComplex<TParameters, TProperty, TNested>(
-        this OptionalClassProperty<Request<TParameters>, TProperty> property,
+        this OptionalProperty<Request<TParameters>, TProperty> property,
         Expression<Func<TParameters, TNested?>> field,
-        Func<OptionalClassPropertyBuilder<Request<TNested>, TProperty>, ValidatedOptionalClassProperty<TProperty>> propertyBuilder,
+        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>>
+            propertyBuilder,
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : class
         where TNested : class =>
         property.Accept(
             property.Parameters.ReadNested<TNested>(field),
-            nested => propertyBuilder(new OptionalClassPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
-            invalidType);
-    
+            nested => propertyBuilder(
+                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            invalidType) is TProperty mapped ? mapped : null;
+}
+
+/// <summary>
+/// Optional value types, separated because c# can not overload methods by constraints
+/// </summary>
+public static class OptionalRequestMapComplexExtensions
+{
     /// <summary>
     /// Map a nested object with a nested builder
     /// </summary>
@@ -61,15 +69,15 @@ public static class RequestMapComplexExtensions
     /// <param name="propertyBuilder">Maps the fields of the nested object</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
     public static TProperty? MapComplex<TParameters, TProperty, TNested>(
-        this OptionalStructProperty<Request<TParameters>, TProperty> property,
+        this OptionalProperty<Request<TParameters>, TProperty> property,
         Expression<Func<TParameters, TNested?>> field,
-        Func<OptionalStructPropertyBuilder<Request<TNested>, TProperty>, ValidatedOptionalStructProperty<TProperty>> propertyBuilder,
+        Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : struct
         where TNested : class =>
         property.Accept(
             property.Parameters.ReadNested<TNested>(field),
-            nested => propertyBuilder(new OptionalStructPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
-            invalidType);
+            nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            invalidType) is TProperty mapped ? mapped : null;
 }

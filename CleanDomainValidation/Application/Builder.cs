@@ -1,6 +1,4 @@
 ﻿using CleanDomainValidation.Domain;
-using System.Linq.Expressions;
-using System.Reflection;
 
 namespace CleanDomainValidation.Application;
 
@@ -32,6 +30,7 @@ public class Builder<TRequest>
 	/// </summary>
 	/// <returns>Instance for a builder that maps parameters <typeparamref name="TParameters"/> to the request <typeparamref name="TRequest"/></returns>
 	public Builder<TParameters, TRequest> BindParameters<TParameters>(TParameters parameters)
+		where TParameters : notnull
 	{
 		return new Builder<TParameters, TRequest>(parameters, _prefix);
 	}
@@ -41,6 +40,7 @@ public class Builder<TRequest>
 /// Builder that maps parameters <typeparamref name="TParameters"/> to the request <typeparamref name="TRequest"/>
 /// </summary>
 public sealed class Builder<TParameters, TRequest>
+	where TParameters : notnull
 	where TRequest : notnull
 {
 	private readonly TParameters _parameters;
