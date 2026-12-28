@@ -1,7 +1,6 @@
 name: Deploy to NuGet
 
 on:
-  workflow_dispatch:
   push:
     tags:
       - v*
@@ -13,30 +12,37 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
+    permissions:
+      id-token: write
     steps:
     - uses: actions/checkout@v4
     
     - name: Setup .NET
       uses: actions/setup-dotnet@v3
       with:
-        dotnet-version: 8.0.x
+        dotnet-version: 11.0.x
         
-    - name: Restore dependencies
-      run: dotnet restore
-
-    - name: Build
-      run: dotnet build ${{ vars.PROJECT_NAME }} --no-restore --configuration Release
+    - name: Test
+      run: dotnet test --configuration Release
 
     - name: Get Version from tag
       run: |
         VERSION=${GITHUB_REF_NAME#v}
         echo Version: $VERSION
         echo "VERSION=$VERSION" >> $GITHUB_ENV
-
+    
+    #Packs both packages of the solution with the same version
     - name: Pack
-      run: dotnet pack ${{ vars.PROJECT_NAME }} --no-restore --no-build --configuration Release -p:PackageVersion=${VERSION} --output ${{ env.PACKAGE_OUTPUT_DIR }}
-
+      run: dotnet pack --configuration Release -p:Version=${VERSION} --output ${{ env.PACKAGE_OUTPUT_DIR }}
+    
+    #The key is only valid for one hour, so it is requested right before publishing
+    - name: NuGet login
+      uses: NuGet/login@v1
+      id: login
+      with:
+        user: ${{ vars.NUGET_USER }}
+        
     - name: Publish
-      run: dotnet nuget push ${{ env.PACKAGE_OUTPUT_DIR }}/*.nupkg -k ${{ secrets.NUGET_API_KEY }} -s ${{ vars.NUGET_SOURCE_URL }}
+      run: dotnet nuget push ${{ env.PACKAGE_OUTPUT_DIR }}/*.nupkg -k ${{ steps.login.outputs.NUGET_API_KEY }} -s ${{ vars.NUGET_SOURCE_URL }} --skip-duplicate
     
     
