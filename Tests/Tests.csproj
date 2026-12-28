@@ -21,11 +21,8 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\CleanDomainValidation.AspNetCore\CleanDomainValidation.AspNetCore.csproj" />
     <ProjectReference Include="..\CleanDomainValidation\CleanDomainValidation.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="ApplicationTests\" />
   </ItemGroup>
 
 </Project>
