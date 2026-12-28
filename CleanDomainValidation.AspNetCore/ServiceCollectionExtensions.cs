@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using CleanDomainValidation.Application;
 using Microsoft.AspNetCore.Mvc.ApiExplorer;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;

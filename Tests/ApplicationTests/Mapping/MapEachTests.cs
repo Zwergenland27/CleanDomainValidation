@@ -44,6 +44,25 @@ public class MapEachTests
     }
     
     [Fact]
+    public void MapEach_ShouldReturnFieldValue_WhenOptional()
+    {
+        Optional<IEnumerable<string>>("optionalTexts", "[\"a\",\"b\"]", ["a", "b"], (builder, invalidType) =>
+                builder.ListProperty(r => r.Value)
+                    .Optional()
+                    .MapEach(p => p.OptionalTexts, invalidType), wrongElement: "[\"a\",true]");
+        
+        Optional<IEnumerable<int>>("optionalNumbers", "[5,6]", [5, 6], (builder, invalidType) => 
+                builder.ListProperty(r => r.Value)
+                    .Optional()
+                    .MapEach(p => p.OptionalNumbers, invalidType), wrongElement: "[5,true]");
+        
+        Optional<IEnumerable<Color>>("optionalColors", "[\"Blue\",\"Red\"]", [Color.Blue, Color.Red], (builder, invalidType) =>
+                builder.ListProperty(r => r.Value)
+                    .Optional()
+                    .MapEach(p => p.OptionalColors, invalidType), wrongElement: "[\"Blue\",true]");
+    }
+    
+    [Fact]
     public void MapEach_ShouldReturnEmptyList_WhenListIsEmpty()
     {
         Required<IEnumerable<int>>("numbers", "[]", [], (builder, invalidType) =>
