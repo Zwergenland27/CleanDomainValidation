@@ -79,6 +79,9 @@ public class NameStack
     /// <summary>
     /// Set the name that the current property has in the request
     /// </summary>
+    /// <remarks>
+    /// The field is only known when the property is mapped. The entry is replaced, because it is immutable
+    /// </remarks>
     internal void SetJsonName(string jsonName)
     {
         var property = (PropertyNameEntry)_propertyNamesStack.Pop();
@@ -88,9 +91,12 @@ public class NameStack
     /// <summary>
     /// Push property with name <paramref name="name"/> on the stack
     /// </summary>
-    internal void PushProperty(string name)
+    /// <param name="name">Name that is used in the code</param>
+    /// <param name="jsonName">Name that is used in the path, is set later if it is not known yet</param>
+    internal void PushProperty(string name, string? jsonName = null)
     {
-        _propertyNamesStack.Push(new PropertyNameEntry(name));
+        var entry = new PropertyNameEntry(name);
+        _propertyNamesStack.Push(jsonName is null ? entry : entry with { JsonName = jsonName });
     }
     
     /// <summary>

@@ -60,8 +60,7 @@ public sealed class TypeMappings<TParameters, TProperty>
     internal ValidatedRequest<TProperty> Map(
         Request<TParameters> request, Discriminator discriminator, NameStack nameStack, Violation? invalidType)
     {
-        nameStack.PushProperty(discriminator.Name);
-        nameStack.SetJsonName(discriminator.Name);
+        nameStack.PushProperty(discriminator.Name, jsonName: discriminator.Name);
         var type = request.ReadType(discriminator);
         var violation = type switch
         {

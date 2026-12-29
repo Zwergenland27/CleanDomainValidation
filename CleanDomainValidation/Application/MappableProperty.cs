@@ -27,6 +27,60 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
     internal MappedValue<T> CreateValue<T>(T value) => new(value, _builder);
     
     /// <summary>
+    /// Add the location of this property to the violations of a factory method
+    /// </summary>
+    internal Func<TValue, ValidatedRequest<TResult>> Locate<TValue, TResult>(Func<TValue, Validated<TResult>> factoryMethod)
+        where TResult : notnull =>
+        value => NameStack.Locate(factoryMethod(value));
+    
+    /// <summary>
+    /// Continue with a nested builder, whose properties are located inside of this property
+    /// </summary>
+    internal Func<Request<TNested>, ValidatedRequest<TResult>> Nested<TNested, TResult>(
+        Func<RequiredPropertyBuilder<Request<TNested>, TResult>, ValidatedRequiredProperty<TResult>> propertyBuilder)
+        where TNested : notnull
+        where TResult : notnull =>
+        nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TResult>(nested, NameStack)).Build();
+    
+    /// <summary>
+    /// Convert every element of a list and collect the violations of all of them
+    /// </summary>
+    internal ValidatedRequest<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
+        IReadOnlyList<Field<TValue>> items, Func<TValue, ValidatedRequest<TProperty>> convert, Violation? invalidType)
+        where TValue : notnull
+        where TProperty : notnull
+    {
+        var invalid = new InvalidRequest();
+        List<TProperty> result = [];
+        foreach (var (index, item) in items.Index())
+        {
+            NameStack.PushIndex(index);
+            
+            var converted = item switch
+            {
+                TValue value => convert(value),
+                InvalidType { Reason: var reason } =>
+                    new InvalidRequest(NameStack.Locate(invalidType ?? NameStack.CreateInvalidTypeError(reason))),
+                _ => throw new InvalidOperationException("The element has not been initialized")
+            };
+            switch (converted)
+            {
+                case TProperty property:
+                    result.Add(property);
+                    break;
+                case InvalidRequest other:
+                    invalid.Add(other);
+                    break;
+                default:
+                    throw new InvalidOperationException("The result has not been initialized.");
+            }
+            NameStack.Pop();
+        }
+        if (invalid.HasViolations) return invalid;
+        return result;
+    }
+    
+    /// <summary>
     /// Convert the value of a field and remember everything that is wrong with it
     /// </summary>
     private protected Mapped<TResult> Resolve<TValue, TResult>(

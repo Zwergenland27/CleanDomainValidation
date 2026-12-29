@@ -111,7 +111,7 @@ public static class ValueMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(value.Read(), result => property.NameStack.Locate(factoryMethod(result)));
+        property.Accept(value.Read(), property.Locate(factoryMethod));
     
     /// <summary>
     /// Create the property from the value with a factory method that can fail
@@ -126,7 +126,7 @@ public static class ValueMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(value.GetValueOrDefault().Read(), result => property.NameStack.Locate(factoryMethod(result)));
+        property.Accept(value.GetValueOrDefault().Read(), property.Locate(factoryMethod));
 
     /// <summary>
     /// Create the property from the value with a factory method that can fail
@@ -141,7 +141,7 @@ public static class ValueMapExtensions
         where TParameters : notnull
         where TProperty : class
         where TValue : notnull =>
-        property.CreateValue(property.Accept(value.GetValueOrDefault().Read(), result => property.NameStack.Locate(factoryMethod(result))) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(value.GetValueOrDefault().Read(), property.Locate(factoryMethod)) is TProperty mapped ? mapped : null);
     
     #endregion
 }
@@ -201,7 +201,7 @@ public static class OptionalValueMapExtensions
         where TParameters : notnull
         where TProperty : struct
         where TValue : notnull =>
-        property.CreateValue<TProperty?>(property.Accept(value.GetValueOrDefault().Read(), result => property.NameStack.Locate(factoryMethod(result))) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(value.GetValueOrDefault().Read(), property.Locate(factoryMethod)) is TProperty mapped ? mapped : null);
     
     #endregion
 }

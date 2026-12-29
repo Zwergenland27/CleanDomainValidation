@@ -26,7 +26,7 @@ public static class RequestMapExtensions
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : notnull =>
-        property.Accept(property.Parameters.Read<TProperty>(field, property.NameStack), value => value, invalidType);
+        property.Accept(property.Parameters.Read<TProperty>(property.UseJsonName(field)), value => value, invalidType);
 
     /// <summary>
     /// Map a field that already has the type of the property
@@ -40,7 +40,7 @@ public static class RequestMapExtensions
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : class =>
-        property.Accept(property.Parameters.Read<TProperty>(field, property.NameStack), value => value, invalidType);
+        property.Accept(property.Parameters.Read<TProperty>(property.UseJsonName(field)), value => value, invalidType);
 
     /// <summary>
     /// Map a field that already has the type of the property
@@ -54,7 +54,7 @@ public static class RequestMapExtensions
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : struct =>
-        property.Accept(property.Parameters.Read<TProperty>(field, property.NameStack), value => value, invalidType);
+        property.Accept(property.Parameters.Read<TProperty>(property.UseJsonName(field)), value => value, invalidType);
 
     /// <summary>
     /// Map a field that already has the type of the property
@@ -68,7 +68,7 @@ public static class RequestMapExtensions
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : class =>
-        property.CreateValue(property.Accept(property.Parameters.Read<TProperty>(field, property.NameStack), value => value, invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(property.Parameters.Read<TProperty>(property.UseJsonName(field)), value => value, invalidType) is TProperty mapped ? mapped : null);
 
     #endregion
 
@@ -89,7 +89,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType);
 
     /// <summary>
     /// Create the property from a field with its constructor
@@ -106,7 +106,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : class =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType);
 
     /// <summary>
     /// Create the property from a field with its constructor
@@ -123,7 +123,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : struct =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType);
 
     /// <summary>
     /// Create the property from a field with its constructor
@@ -140,7 +140,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : class
         where TValue : class =>
-        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
 
     /// <summary>
     /// Create the property from a field with its constructor
@@ -157,7 +157,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : class
         where TValue : struct =>
-        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
 
     #endregion
 
@@ -178,7 +178,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType);
 
     /// <summary>
     /// Create the property from a field with a factory method that can fail
@@ -195,7 +195,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : class =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType);
 
     /// <summary>
     /// Create the property from a field with a factory method that can fail
@@ -212,7 +212,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : struct =>
-        property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType);
+        property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType);
 
     /// <summary>
     /// Create the property from a field with a factory method that can fail
@@ -229,7 +229,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : class
         where TValue : class =>
-        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType) is TProperty mapped ? mapped : null);
 
     /// <summary>
     /// Create the property from a field with a factory method that can fail
@@ -246,7 +246,7 @@ public static class RequestMapExtensions
         where TParameters : notnull
         where TProperty : class
         where TValue : struct =>
-        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType) is TProperty mapped ? mapped : null);
 
     #endregion
     
@@ -268,9 +268,8 @@ public static class RequestMapExtensions
         where TProperty : notnull
         where TNested : notnull =>
         property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(
-                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType);
     
     /// <summary>
@@ -289,9 +288,8 @@ public static class RequestMapExtensions
         where TProperty : notnull
         where TNested : class =>
         property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(
-                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType);
     
     /// <summary>
@@ -310,9 +308,8 @@ public static class RequestMapExtensions
         where TProperty : notnull
         where TNested : struct =>
         property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(
-                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType);
 
     /// <summary>
@@ -332,9 +329,8 @@ public static class RequestMapExtensions
         where TProperty : class
         where TNested : class =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(
-                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType) is TProperty mapped ? mapped : null);
     
     /// <summary>
@@ -353,9 +349,8 @@ public static class RequestMapExtensions
         where TProperty : class
         where TNested : struct =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(
-                new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType) is TProperty mapped ? mapped : null);
     
     #endregion
@@ -381,7 +376,7 @@ public static class OptionalRequestMapExtensions
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : struct =>
-        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TProperty>(field, property.NameStack), value => value, invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TProperty>(property.UseJsonName(field)), value => value, invalidType) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -402,7 +397,7 @@ public static class OptionalRequestMapExtensions
         where TParameters : notnull
         where TProperty : struct
         where TValue : class =>
-        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
     
     /// <summary>
     /// Create the property from a field with its constructor
@@ -419,7 +414,7 @@ public static class OptionalRequestMapExtensions
         where TParameters : notnull
         where TProperty : struct
         where TValue : struct =>
-        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), value => constructor(value), invalidType) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -440,7 +435,7 @@ public static class OptionalRequestMapExtensions
         where TParameters : notnull
         where TProperty : struct
         where TValue : class =>
-        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType) is TProperty mapped ? mapped : null);
     
     /// <summary>
     /// Create the property from a field with a factory method that can fail
@@ -457,7 +452,7 @@ public static class OptionalRequestMapExtensions
         where TParameters : notnull
         where TProperty : struct
         where TValue : struct =>
-        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(field, property.NameStack), value => property.NameStack.Locate(factoryMethod(value)), invalidType) is TProperty mapped ? mapped : null);
+        property.CreateValue<TProperty?>(property.Accept(property.Parameters.Read<TValue>(property.UseJsonName(field)), property.Locate(factoryMethod), invalidType) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -479,8 +474,8 @@ public static class OptionalRequestMapExtensions
         where TProperty : struct
         where TNested : class =>
         property.CreateValue<TProperty?>(property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType) is TProperty mapped ? mapped : null);
     
     /// <summary>
@@ -499,8 +494,8 @@ public static class OptionalRequestMapExtensions
         where TProperty : struct
         where TNested : struct =>
         property.CreateValue<TProperty?>(property.Accept(
-            property.Parameters.ReadNested<TNested>(field, property.NameStack),
-            nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
+            property.Parameters.ReadNested<TNested>(property.UseJsonName(field)),
+            property.Nested(propertyBuilder),
             invalidType) is TProperty mapped ? mapped : null);
     
     #endregion

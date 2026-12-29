@@ -27,12 +27,12 @@ public sealed class Request<TParameters> where TParameters : notnull
     /// <summary>
     /// Convert a field to <typeparamref name="TValue"/>
     /// </summary>
-    internal Field<TValue> Read<TValue>(LambdaExpression field, NameStack nameStack)
+    internal Field<TValue> Read<TValue>(string name)
         where TValue : notnull
     {
         JsonFieldReader.EnsureSupported<TValue>();
         
-        return Find(field, nameStack) switch
+        return Find(name) switch
         {
             JsonElement element => JsonFieldReader.Read<TValue>(element, _options),
             Missing missing => missing,
@@ -43,8 +43,8 @@ public sealed class Request<TParameters> where TParameters : notnull
     /// <summary>
     /// Wrap a nested object, its fields will be converted by the nested builder
     /// </summary>
-    internal Field<Request<TNested>> ReadNested<TNested>(LambdaExpression field, NameStack nameStack) where TNested : notnull =>
-        Find(field, nameStack) switch
+    internal Field<Request<TNested>> ReadNested<TNested>(string name) where TNested : notnull =>
+        Find(name) switch
         {
             JsonElement element => Wrap<TNested>(element),
             Missing missing => missing,
@@ -54,18 +54,18 @@ public sealed class Request<TParameters> where TParameters : notnull
     /// <summary>
     /// Convert every element of a list on its own
     /// </summary>
-    internal Field<IReadOnlyList<Field<TValue>>> ReadEach<TValue>(LambdaExpression field, NameStack nameStack)
+    internal Field<IReadOnlyList<Field<TValue>>> ReadEach<TValue>(string name)
         where TValue : notnull
     {
         JsonFieldReader.EnsureSupported<TValue>();
-        return ReadList(field, nameStack, element => JsonFieldReader.Read<TValue>(element, _options));
+        return ReadList(name, element => JsonFieldReader.Read<TValue>(element, _options));
     }
     
     /// <summary>
     /// Wrap every object of a list
     /// </summary>
-    internal Field<IReadOnlyList<Field<Request<TNested>>>> ReadEachNested<TNested>(LambdaExpression field, NameStack nameStack) where TNested : notnull =>
-        ReadList(field, nameStack, Wrap<TNested>);
+    internal Field<IReadOnlyList<Field<Request<TNested>>>> ReadEachNested<TNested>(string name) where TNested : notnull =>
+        ReadList(name, Wrap<TNested>);
     
     /// <summary>
     /// Get the field that contains the derived type of <typeparamref name="TBase"/>
@@ -86,9 +86,9 @@ public sealed class Request<TParameters> where TParameters : notnull
     /// </summary>
     internal Request<TDerived> As<TDerived>() where TDerived : TParameters => new(Json, _options);
     
-    private Field<IReadOnlyList<Field<TItem>>> ReadList<TItem>(LambdaExpression field, NameStack nameStack, Func<JsonElement, Field<TItem>> read)
+    private Field<IReadOnlyList<Field<TItem>>> ReadList<TItem>(string name, Func<JsonElement, Field<TItem>> read)
         where TItem : notnull =>
-        Find(field, nameStack) switch
+        Find(name) switch
         {
             JsonElement { ValueKind: JsonValueKind.Array } list => list.EnumerateArray().Select(read).ToList(),
             JsonElement element => new InvalidType(JsonDescription.WrongType("array", element)),
@@ -101,11 +101,8 @@ public sealed class Request<TParameters> where TParameters : notnull
             ? new Request<TNested>(element, _options)
             : new InvalidType(JsonDescription.WrongType("object", element));
     
-    private Field<JsonElement> Find(LambdaExpression field, NameStack nameStack)
+    private Field<JsonElement> Find(string name)
     {
-        var name = GetJsonName(field);
-        nameStack.SetJsonName(name);
-        
         //Every field is reported, so that a request without required fields can't be valid
         if (Json.ValueKind is not JsonValueKind.Object)
         {
@@ -128,7 +125,7 @@ public sealed class Request<TParameters> where TParameters : notnull
         return false;
     }
     
-    private string GetJsonName(LambdaExpression field)
+    internal string GetJsonName(LambdaExpression field)
     {
         if (RemoveConversion(field.Body) is not MemberExpression member || RemoveConversion(member.Expression) is not ParameterExpression)
         {
