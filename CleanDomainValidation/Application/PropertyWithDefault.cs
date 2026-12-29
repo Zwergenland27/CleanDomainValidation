@@ -27,7 +27,7 @@ public sealed class PropertyWithDefault<TParameters, TProperty> : MappableProper
                 return CreateValue(DefaultValue);
             default: 
                 //The result won't be used, because the request object is not created if there are violations
-                return CreateValue<TProperty>(default!)!;
+                return CreateValue<TProperty>(default!);
         }
     }
 }
