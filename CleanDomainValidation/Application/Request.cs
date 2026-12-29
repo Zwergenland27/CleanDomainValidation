@@ -68,6 +68,25 @@ public sealed class Request<TParameters> where TParameters : notnull
     internal Field<IReadOnlyList<Field<Request<TNested>>>> ReadEachNested<TNested>(LambdaExpression field) where TNested : notnull =>
         ReadList(field, Wrap<TNested>);
     
+    /// <summary>
+    /// Get the field that contains the derived type of <typeparamref name="TBase"/>
+    /// </summary>
+    internal Discriminator GetDiscriminator<TBase>() => Discriminator.Create(typeof(TBase), _options);
+    
+    /// <summary>
+    /// Find out which derived type the json object has
+    /// </summary>
+    internal Field<Type> ReadType(Discriminator discriminator)
+    {
+        if (!TryGetProperty(discriminator.Name, out var element) || element.ValueKind is JsonValueKind.Null) return new Missing();
+        return discriminator.Read(element);
+    }
+    
+    /// <summary>
+    /// Read the same json object as a derived type
+    /// </summary>
+    internal Request<TDerived> As<TDerived>() where TDerived : TParameters => new(Json, _options);
+    
     private Field<IReadOnlyList<Field<TItem>>> ReadList<TItem>(LambdaExpression field, Func<JsonElement, Field<TItem>> read)
         where TItem : notnull =>
         Find(field) switch
@@ -110,9 +129,7 @@ public sealed class Request<TParameters> where TParameters : notnull
     
     private string GetJsonName(LambdaExpression field)
     {
-        var body = field.Body;
-        while (body is UnaryExpression unary) body = unary.Operand;
-        if (body is not MemberExpression { Expression: ParameterExpression } member)
+        if (RemoveConversion(field.Body) is not MemberExpression member || RemoveConversion(member.Expression) is not ParameterExpression)
         {
             throw new ArgumentException(
                 $"\"{field}\" must directly select a field. Use MapComplex for nested objects and MapValue for other values.");
@@ -126,5 +143,11 @@ public sealed class Request<TParameters> where TParameters : notnull
                 $"\"{field}\" has its own json converter. Set the converter on the type or in the json options instead.");
         }
         return property.Name;
+    }
+    
+    private static Expression? RemoveConversion(Expression? expression)
+    {
+        while (expression is UnaryExpression unary) expression = unary.Operand;
+        return expression;
     }
 }

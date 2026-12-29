@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using CleanDomainValidation.Domain;
 
 namespace Tests.ApplicationTests;
@@ -29,6 +30,10 @@ public sealed class Parameters
     public List<ClassParameters>? OptionalClasses { get; set; }
     public required List<StructParameters> Structs { get; set; }
     public List<StructParameters>? OptionalStructs { get; set; }
+    public required ShapeParameters Shape { get; set; }
+    public ShapeParameters? OptionalShape { get; set; }
+    public required List<ShapeParameters> Shapes { get; set; }
+    public List<ShapeParameters>? OptionalShapes { get; set; }
     public required bool Bool { get; set; }
     public required byte Byte { get; set; }
     public required short Short { get; set; }
@@ -41,6 +46,31 @@ public sealed class Parameters
 public sealed record ClassParameters(int Number);
 
 public readonly record struct StructParameters(int Number);
+
+/// <summary>
+/// Closed parameter object whose discriminators are declared
+/// </summary>
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
+[JsonDerivedType(typeof(CircleParameters), "circle")]
+[JsonDerivedType(typeof(SquareParameters), "square")]
+public closed record ShapeParameters
+{
+    public required string Name { get; init; }
+}
+
+public sealed record CircleParameters : ShapeParameters
+{
+    public required int Radius { get; init; }
+}
+
+public sealed record SquareParameters : ShapeParameters
+{
+    public required int Length { get; init; }
+}
+
+public closed record Shape(string Name);
+public sealed record Circle(string Name, int Radius) : Shape(Name);
+public sealed record Square(string Name, int Length) : Shape(Name);
 
 /// <summary>
 /// Property that is a class and can be created from a class, a struct and an enum

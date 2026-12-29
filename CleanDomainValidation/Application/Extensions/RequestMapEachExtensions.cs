@@ -278,7 +278,7 @@ public static class RequestMapEachExtensions
     
     #endregion
     
-    private static Validated<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
+    internal static Validated<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
         IReadOnlyList<Field<TValue>> items, Func<TValue, Validated<TProperty>> convert, NameStack nameStack, Violation? invalidType)
         where TValue : notnull
         where TProperty : notnull

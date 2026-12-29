@@ -12,7 +12,7 @@ namespace Tests.ApplicationTests.Mapping;
 /// </summary>
 public class MapMethodCompletenessTests
 {
-    public enum Creation { Direct, Constructor, Factory, Nested }
+    public enum Creation { Direct, Constructor, Factory, Nested, Inherited }
     
     private static readonly Type[] PropertyKinds = [typeof(RequiredProperty<,>), typeof(PropertyWithDefault<,>), typeof(OptionalProperty<,>)];
     private static readonly Type[] Values = [typeof(string), typeof(int), typeof(Color)];
@@ -40,7 +40,11 @@ public class MapMethodCompletenessTests
         from kind in PropertyKinds
         from property in Properties
         from nested in NestedParameters
-        select (name, kind, Creation.Nested, property, nested)
+        select (name, kind, Creation.Nested, property, nested),
+        //Only classes and interfaces can be inherited
+        ..from name in new[] { "MapInherited", "MapEachInherited" }
+        from kind in PropertyKinds
+        select (name, kind, Creation.Inherited, typeof(Shape), typeof(ShapeParameters))
     ];
     
     public static TheoryData<string, Type, Creation, Type, Type> Combinations
@@ -121,6 +125,12 @@ public class MapMethodCompletenessTests
                 typeof(RequiredPropertyBuilder<,>).MakeGenericType(typeof(Request<>).MakeGenericType(value), property),
                 typeof(ValidatedRequiredProperty<>).MakeGenericType(property)));
         }
+        
+        if (creation is Creation.Inherited)
+        {
+            expected.Add(typeof(Action<>).MakeGenericType(typeof(TypeMappings<,>).MakeGenericType(value, property)));
+        }
+        
         if (!isValue) expected.Add(typeof(Violation));
         
         return closed.ReturnType == NullableIf(isOptional, target)
