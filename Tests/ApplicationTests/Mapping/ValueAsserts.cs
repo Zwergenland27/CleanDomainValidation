@@ -20,8 +20,8 @@ internal static class ValueAssert
         string text, TValue value, T expected, MapRequired<TValue, T> map, string? rejected = null)
         where TValue : notnull
     {
-        AssertCodes(["Test.Value.Missing"], Map<T>(builder => map(builder, default)));
-        AssertCodes(["Test.Value.Missing"], Map<T>(builder => map(builder, RequestValue<TValue>.FromText(null))));
+        AssertViolation("Test.Value.Missing", "value", Map<T>(builder => map(builder, default)));
+        AssertViolation("Test.Value.Missing", "value", Map<T>(builder => map(builder, RequestValue<TValue>.FromText(null))));
         AssertExisting(text, value, expected, (builder, input) => map(builder, input), rejected);
     }
     
@@ -51,16 +51,16 @@ internal static class ValueAssert
         AssertValue(expected, Map<T>(builder => map(builder, value)));
         if (rejected is not null)
         {
-            AssertCodes(
-                [PropertyViolations.Forbidden.Code],
+            AssertViolation(
+                PropertyViolations.Forbidden.Code, "value",
                 Map<T>(builder => map(builder, RequestValue<TValue>.FromText(rejected))));
         }
         //Every text is a valid string
         if (typeof(TValue) == typeof(string)) return;
-        AssertCodes(["Test.Value.InvalidType"], Map<T>(builder => map(builder, RequestValue<TValue>.FromText("wrong"))));
+        AssertViolation("Test.Value.InvalidType", "value", Map<T>(builder => map(builder, RequestValue<TValue>.FromText("wrong"))));
     }
     
-    private static Validated<Result<T>> Map<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, MappedValue<T>> map) =>
+    private static ValidatedRequest<Result<T>> Map<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, MappedValue<T>> map) =>
         Builder<Result<T>>.WithName("Test").BindParameters(new NoParameters()).BuildUsing(new ValueValidator<T>(map));
     
     private sealed class ValueValidator<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, MappedValue<T>> map)

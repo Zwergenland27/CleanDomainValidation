@@ -124,13 +124,13 @@ public class RequestTests
     private static Request<T> Parse<T>(string json, JsonSerializerOptions? options = null) where T : notnull =>
         JsonSerializer.Deserialize<Request<T>>(json, options ?? JsonSerializerOptions.Web)!;
     
-    private static Validated<User> Build(string json, JsonSerializerOptions? options = null) => Builder<User>
+    private static ValidatedRequest<User> Build(string json, JsonSerializerOptions? options = null) => Builder<User>
         .WithName("Users.Create")
         .BindParameters(Parse<UserParameters>(json, options))
         .BuildUsing(new UserValidator(1));
     
-    private static List<string> Codes(Validated<User> result) =>
-        Assert.IsType<Invalid>(result.Value).Violations.Select(violation => violation.Code).ToList();
+    private static List<string> Codes(ValidatedRequest<User> result) =>
+        Assert.IsType<InvalidRequest>(result.Value).Violations.Select(violation => violation.Code).ToList();
     
     [Fact]
     public void BuildUsing_ShouldCreateRequest_WhenOnlyRequiredFieldsAreSet()
@@ -165,14 +165,21 @@ public class RequestTests
         [
             "Username.TooShort", "Users.Create.Age.InvalidType", "Users.Create.Type.Missing",
             "Users.Create.Address.Street.Missing", "Users.Create.Address.Zip.InvalidType",
-            "Users.Create.Phones[1].Number.Missing", "Users.Create.Phones[2].InvalidType",
-            "Users.Create.Phones[3].Extensions[1].InvalidType", "Users.Create.Invoice.Zip.Missing"
+            "Users.Create.Phones.Number.Missing", "Users.Create.Phones.InvalidType",
+            "Users.Create.Phones.Extensions.InvalidType", "Users.Create.Invoice.Zip.Missing"
         ];
-        Assert.Equal(expected, Codes(Build(
+        List<string> expectedPaths =
+        [
+            "name", "age", "type", "address.street", "address.zip",
+            "phones[1].number", "phones[2]", "phones[3].extensions[1]", "invoice.zip"
+        ];
+        var result = Build(
             """
             {"name":"F","age":"abc","address":{"zip":"abc"},
             "phones":[{"number":"1"},{},null,{"number":"2","extensions":[1,"a"]}],"invoice":{"street":"Weg"}}
-            """)));
+            """);
+        Assert.Equal(expected, Codes(result));
+        Assert.Equal(expectedPaths, Assert.IsType<InvalidRequest>(result.Value).Violations.Select(violation => violation.Path!).ToList());
     }
     
     [Theory]

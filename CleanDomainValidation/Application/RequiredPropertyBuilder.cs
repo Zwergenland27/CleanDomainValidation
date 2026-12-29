@@ -37,6 +37,6 @@ public sealed class RequiredPropertyBuilder<TParameters, TResult> : PropertyBuil
 		
 		if (invalid.HasViolations) return new ValidatedRequiredProperty<TResult>(invalid);
 		
-		return new ValidatedRequiredProperty<TResult>(factoryMethod.Invoke(new ValidatedValues(this)));
+		return new ValidatedRequiredProperty<TResult>(NameStack.Locate(factoryMethod.Invoke(new ValidatedValues(this))));
 	}
 }

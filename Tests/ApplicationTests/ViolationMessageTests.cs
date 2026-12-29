@@ -61,13 +61,13 @@ public class ViolationMessageTests
     
     private static Func<ValidatedValues, object> Get<T>(MappedValue<T> value) where T : notnull => v => v.Get(value);
     
-    private static Validated<string> Build(string field, string json, JsonSerializerOptions options) => Builder<string>
+    private static ValidatedRequest<string> Build(string field, string json, JsonSerializerOptions options) => Builder<string>
         .WithName("Test")
         .BindParameters(JsonSerializer.Deserialize<Request<Parameters>>($"{{\"{field}\":{json}}}", options)!)
         .BuildUsing(new FieldValidator(field));
     
     private static string Message(string field, string json, JsonSerializerOptions options) =>
-        Assert.Single(Assert.IsType<Invalid>(Build(field, json, options).Value).Violations).Message;
+        Assert.Single(Assert.IsType<InvalidRequest>(Build(field, json, options).Value).Violations).Message;
 
     [Theory]
     [InlineData("text", "5", "Property \"Text\" must be of type string, but was integer.")]
@@ -123,7 +123,7 @@ public class ViolationMessageTests
             .BuildUsing(new FieldValidator("text"));
         Assert.Equal(
             "Property \"Text\" can't be read, because the request must be of type object, but was array.",
-            Assert.Single(Assert.IsType<Invalid>(result.Value).Violations).Message);
+            Assert.Single(Assert.IsType<InvalidRequest>(result.Value).Violations).Message);
     }
     
     [Theory]

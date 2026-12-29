@@ -22,7 +22,7 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TProperty>(field),
+            property.Parameters.ReadEach<TProperty>(field, property.NameStack),
             items => ConvertEach<TProperty, TProperty>(
                 items, value => value,
                 property.NameStack, invalidType),
@@ -41,7 +41,7 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TProperty>(field),
+            property.Parameters.ReadEach<TProperty>(field, property.NameStack),
             items => ConvertEach<TProperty, TProperty>(
                 items, value => value,
                 property.NameStack, invalidType),
@@ -60,7 +60,7 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadEach<TProperty>(field),
+            property.Parameters.ReadEach<TProperty>(field, property.NameStack),
             items => ConvertEach<TProperty, TProperty>(
                 items, value => value,
                 property.NameStack, invalidType),
@@ -86,7 +86,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach<TValue, TProperty>(
                 items, value => constructor(value),
                 property.NameStack, invalidType),
@@ -108,7 +108,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach<TValue, TProperty>(
                 items, value => constructor(value),
                 property.NameStack, invalidType),
@@ -130,7 +130,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach<TValue, TProperty>(
                 items, value => constructor(value),
                 property.NameStack, invalidType),
@@ -156,9 +156,9 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach(
-                items, factoryMethod,
+                items, value => property.NameStack.Locate(factoryMethod(value)),
                 property.NameStack, invalidType),
             invalidType);
     
@@ -178,9 +178,9 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach(
-                items, factoryMethod,
+                items, value => property.NameStack.Locate(factoryMethod(value)),
                 property.NameStack, invalidType),
             invalidType);
     
@@ -200,9 +200,9 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TValue : notnull =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadEach<TValue>(field),
+            property.Parameters.ReadEach<TValue>(field, property.NameStack),
             items => ConvertEach(
-                items, factoryMethod,
+                items, value => property.NameStack.Locate(factoryMethod(value)),
                 property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     
@@ -226,7 +226,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TNested : notnull =>
         property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => ConvertEach<Request<TNested>, TProperty>(
                 items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
                 property.NameStack, invalidType),
@@ -248,7 +248,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TNested : notnull =>
         property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => ConvertEach<Request<TNested>, TProperty>(
                 items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
                 property.NameStack, invalidType),
@@ -270,7 +270,7 @@ public static class RequestMapEachExtensions
         where TProperty : notnull
         where TNested : notnull =>
         property.CreateValue(property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => ConvertEach<Request<TNested>, TProperty>(
                 items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
                 property.NameStack, invalidType),
@@ -278,12 +278,12 @@ public static class RequestMapEachExtensions
     
     #endregion
     
-    internal static Validated<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
-        IReadOnlyList<Field<TValue>> items, Func<TValue, Validated<TProperty>> convert, NameStack nameStack, Violation? invalidType)
+    internal static ValidatedRequest<IEnumerable<TProperty>> ConvertEach<TValue, TProperty>(
+        IReadOnlyList<Field<TValue>> items, Func<TValue, ValidatedRequest<TProperty>> convert, NameStack nameStack, Violation? invalidType)
         where TValue : notnull
         where TProperty : notnull
     {
-        var invalid = new Invalid();
+        var invalid = new InvalidRequest();
         List<TProperty> result = [];
         foreach (var (index, item) in items.Index())
         {
@@ -292,7 +292,7 @@ public static class RequestMapEachExtensions
             var converted = item switch
             {
                 TValue value => convert(value),
-                InvalidType { Reason: var reason } => invalidType ?? nameStack.CreateInvalidTypeError(reason),
+                InvalidType { Reason: var reason } => new InvalidRequest(nameStack.Locate(invalidType ?? nameStack.CreateInvalidTypeError(reason))),
                 _ => throw new InvalidOperationException("The element has not been initialized")
             };
             switch (converted)
@@ -300,7 +300,7 @@ public static class RequestMapEachExtensions
                 case TProperty property:
                     result.Add(property);
                     break;
-                case Invalid other:
+                case InvalidRequest other:
                     invalid.Add(other);
                     break;
                 default:

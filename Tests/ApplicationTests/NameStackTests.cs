@@ -44,12 +44,12 @@ public class NameStackTests
     }
     
     [Fact]
-    public void MissingErrorCode_ShouldContainIndex_WhenPropertyIsInsideList()
+    public void MissingErrorCode_ShouldNotContainIndex_WhenPropertyIsInsideList()
     {
         var nameStack = Create("Users", "Phones");
         nameStack.PushIndex(2);
         nameStack.PushProperty("Number");
-        Assert.Equal("Users.Phones[2].Number.Missing", nameStack.MissingErrorCode);
+        Assert.Equal("Users.Phones.Number.Missing", nameStack.MissingErrorCode);
     }
     
     [Fact]
@@ -66,7 +66,7 @@ public class NameStackTests
         var nameStack = Create("Users", "Ratings");
         nameStack.PushIndex(1);
         var violation = nameStack.CreateInvalidTypeError("is wrong.");
-        Assert.Equal("Users.Ratings[1].InvalidType", violation.Code);
+        Assert.Equal("Users.Ratings.InvalidType", violation.Code);
         Assert.Equal("Property \"Ratings[1]\" is wrong.", violation.Message);
     }
 }

@@ -37,6 +37,53 @@ public class NameStack
     internal Violation CreateInvalidTypeError(string reason) => new(
         GenerateErrorCode("InvalidType"),
         $"Property \"{GetCurrentName()}\" {reason}");
+    
+    /// <summary>
+    /// Location of the current property in the request
+    /// </summary>
+    /// <remarks>Null if there is no current property, because the whole request is meant</remarks>
+    /// <example>phones[1].number</example>
+    internal string? Path
+    {
+        get
+        {
+            var path = "";
+            foreach (var entry in _propertyNamesStack.Reverse())
+            {
+                path += entry switch
+                {
+                    IndexEntry index => $"[{index.Index}]",
+                    PropertyNameEntry property => path.Length > 0 ? $".{property.JsonName}" : property.JsonName,
+                    _ => throw new InvalidOperationException("Unknown name stack entry")
+                };
+            }
+            return path.Length > 0 ? path : null;
+        }
+    }
+    
+    /// <summary>
+    /// Add the current location to a violation
+    /// </summary>
+    internal RequestViolation Locate(Violation violation) => new(violation.Code, violation.Message, Path);
+    
+    /// <summary>
+    /// Add the current location to all violations of a factory method
+    /// </summary>
+    internal ValidatedRequest<T> Locate<T>(Validated<T> result) where T : notnull => result switch
+    {
+        T value => value,
+        Invalid invalid => new InvalidRequest(invalid.Violations.Select(Locate)),
+        null => throw new InvalidOperationException("The result has not been initialized.")
+    };
+    
+    /// <summary>
+    /// Set the name that the current property has in the request
+    /// </summary>
+    internal void SetJsonName(string jsonName)
+    {
+        var property = (PropertyNameEntry)_propertyNamesStack.Pop();
+        _propertyNamesStack.Push(property with { JsonName = jsonName });
+    }
 
     /// <summary>
     /// Push property with name <paramref name="name"/> on the stack
@@ -66,17 +113,9 @@ public class NameStack
     private string GenerateErrorCode(string reason)
     {
         if (_propertyNamesStack.Count == 0) throw new InvalidOperationException("No property names available.");
-
-        var path = "";
-        foreach (var entry in _propertyNamesStack.Reverse())
-        {
-            path += entry switch
-            {
-                IndexEntry index => $"[{index.Index}]",
-                PropertyNameEntry property => path.Length > 0 ? $".{property.Name}" : property.Name,
-                _ => throw new InvalidOperationException("Unknown name stack entry")
-            };
-        }
+        
+        //The code identifies the kind of the violation. The index is only part of the path, because it depends on the request
+        var path = string.Join(".", _propertyNamesStack.Reverse().OfType<PropertyNameEntry>().Select(entry => entry.Name));
 
         return _prefix.Length > 0 ? $"{_prefix}.{path}.{reason}" : $"{path}.{reason}";
     }

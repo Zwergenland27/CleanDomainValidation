@@ -33,9 +33,14 @@ public class InheritanceTests
     public abstract record IncompleteParameters;
     public sealed record IncompleteChildParameters : IncompleteParameters;
     
+    [JsonPolymorphic(TypeDiscriminatorPropertyName = "Kind")]
+    [JsonDerivedType(typeof(TrainParameters), "train")]
+    public abstract record VehicleParameters;
+    public sealed record TrainParameters : VehicleParameters;
+    
     public sealed record Owner<T>(T Value);
     
-    private static Validated<Owner<TProperty>> Build<TNested, TProperty>(
+    private static ValidatedRequest<Owner<TProperty>> Build<TNested, TProperty>(
         string json, Action<TypeMappings<TNested, TProperty>> types, JsonSerializerOptions? options = null, Violation? invalidType = null)
         where TNested : class
         where TProperty : class =>
@@ -59,11 +64,11 @@ public class InheritanceTests
         }
     }
     
-    private static Validated<Owner<Shape>> BuildShape(string json, Violation? invalidType = null) =>
+    private static ValidatedRequest<Owner<Shape>> BuildShape(string json, Violation? invalidType = null) =>
         Build<ShapeParameters, Shape>(json, MapInheritedTests.MapTypes, invalidType: invalidType);
     
-    private static void AssertViolations<T>(Validated<T> actual, params Violation[] expected) where T : notnull =>
-        Assert.Equal(expected, Assert.IsType<Invalid>(actual.Value).Violations.ToArray());
+    private static void AssertViolations<T>(ValidatedRequest<T> actual, params RequestViolation[] expected) where T : notnull =>
+        Assert.Equal(expected, Assert.IsType<InvalidRequest>(actual.Value).Violations.ToArray());
     
     private static ValidatedRequiredProperty<string> BuildText<TParameters>(
         RequiredPropertyBuilder<Request<TParameters>, string> builder, string text) where TParameters : notnull =>
@@ -109,8 +114,8 @@ public class InheritanceTests
     [InlineData("""{"value":{"type":null,"name":"a","radius":5}}""")]
     public void Discriminator_ShouldBeMissing_WhenItIsNotSet(string json)
     {
-        AssertViolations(BuildShape(json), new Violation(
-            "Test.Value.type.Missing", "Property \"type\" is required but missing or null in the request."));
+        AssertViolations(BuildShape(json), new RequestViolation(
+            "Test.Value.type.Missing", "Property \"type\" is required but missing or null in the request.", "value.type"));
     }
     
     [Theory]
@@ -122,15 +127,15 @@ public class InheritanceTests
     [InlineData("{}", "object")]
     public void Discriminator_ShouldListValidValues_WhenItIsUnknown(string json, string actual)
     {
-        AssertViolations(BuildShape($$"""{"value":{"name":"a","type":{{json}} } }"""), new Violation(
-            "Test.Value.type.InvalidType", $"Property \"type\" must be one of circle, square, but was {actual}."));
+        AssertViolations(BuildShape($$"""{"value":{"name":"a","type":{{json}} } }"""), new RequestViolation(
+            "Test.Value.type.InvalidType", $"Property \"type\" must be one of circle, square, but was {actual}.", "value.type"));
     }
     
     [Fact]
     public void Discriminator_ShouldUseCustomViolation_WhenItIsUnknown()
     {
         var violation = new Violation("Custom", "Unknown shape");
-        AssertViolations(BuildShape("""{"value":{"type":"oval"}}""", violation), violation);
+        AssertViolations(BuildShape("""{"value":{"type":"oval"}}""", violation), new RequestViolation(violation.Code, violation.Message, "value.type"));
     }
     
     [Fact]
@@ -141,11 +146,19 @@ public class InheritanceTests
     }
     
     [Fact]
+    public void Discriminator_ShouldKeepCasingInPath_WhenNameIsCapitalized()
+    {
+        var result = Build<VehicleParameters, string>("""{"value":{}}""", types => types
+            .Add<TrainParameters, string>(inner => BuildText(inner, "train")));
+        Assert.Equal("value.Kind", Assert.Single(Assert.IsType<InvalidRequest>(result.Value).Violations).Path);
+    }
+    
+    [Fact]
     public void DerivedType_ShouldReportAllFieldsWithoutDiscriminator_WhenTheyAreInvalid()
     {
         AssertViolations(BuildShape("""{"value":{"type":"circle","radius":"a"}}"""),
-            new Violation("Test.Value.Name.Missing", "Property \"Name\" is required but missing or null in the request."),
-            new Violation("Test.Value.Radius.InvalidType", "Property \"Radius\" must be of type integer, but was string."));
+            new RequestViolation("Test.Value.Name.Missing", "Property \"Name\" is required but missing or null in the request.", "value.name"),
+            new RequestViolation("Test.Value.Radius.InvalidType", "Property \"Radius\" must be of type integer, but was string.", "value.radius"));
     }
     
     [Fact]
@@ -156,7 +169,7 @@ public class InheritanceTests
         Assert.Equal("owl 2", Build<AnimalParameters, string>("""{"value":{"$type":"OwlParameters","wings":2}}""", MapAnimals).GetValueOrThrow().Value);
         Assert.Equal(
             ["Test.Value.$type.Missing"],
-            Assert.IsType<Invalid>(Build<AnimalParameters, string>("""{"value":{}}""", MapAnimals).Value)
+            Assert.IsType<InvalidRequest>(Build<AnimalParameters, string>("""{"value":{}}""", MapAnimals).Value)
                 .Violations.Select(violation => violation.Code).ToArray());
     }
     
@@ -173,8 +186,8 @@ public class InheritanceTests
     {
         Assert.Equal("email a", Build<IMessageParameters, string>("""{"value":{"$type":1,"text":"a"}}""", MapMessages).GetValueOrThrow().Value);
         Assert.Equal("letter b", Build<IMessageParameters, string>("""{"value":{"$type":2,"text":"b"}}""", MapMessages).GetValueOrThrow().Value);
-        AssertViolations(Build<IMessageParameters, string>("""{"value":{"$type":"1"}}""", MapMessages), new Violation(
-            "Test.Value.$type.InvalidType", "Property \"$type\" must be one of 1, 2, but was \"1\"."));
+        AssertViolations(Build<IMessageParameters, string>("""{"value":{"$type":"1"}}""", MapMessages), new RequestViolation(
+            "Test.Value.$type.InvalidType", "Property \"$type\" must be one of 1, 2, but was \"1\".", "value.$type"));
     }
     
     [Theory]

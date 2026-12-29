@@ -6,14 +6,14 @@ namespace CleanDomainValidation.Application;
 /// Wrapper for ValidationResult of an required property of type <typeparamref name="TRequest"/>
 /// </summary>
 /// <remarks>
-/// The wrapper is used to ensure that the user cannot return a manually created <see cref="Validated{TResult}"/> and bypassing the validation logic
+/// The wrapper is used to ensure that the user cannot return a manually created <see cref="ValidatedRequest{TResult}"/> and bypassing the validation logic
 /// </remarks>
 public sealed class ValidatedRequiredProperty<TRequest>
 	where TRequest : notnull
 {
-	private readonly Validated<TRequest> _result;
+	private readonly ValidatedRequest<TRequest> _result;
 
-	internal ValidatedRequiredProperty(Validated<TRequest> result)
+	internal ValidatedRequiredProperty(ValidatedRequest<TRequest> result)
 	{
 		_result = result;
 	}
@@ -21,7 +21,7 @@ public sealed class ValidatedRequiredProperty<TRequest>
 	/// <summary>
 	/// Gets the result of the validation
 	/// </summary>
-	public Validated<TRequest> Build()
+	public ValidatedRequest<TRequest> Build()
 	{
 		return _result;
 	}

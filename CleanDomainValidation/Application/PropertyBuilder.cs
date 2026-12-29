@@ -12,7 +12,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 {
 	private readonly TParameters _parameters;
 	private readonly List<ValidatableProperty> _properties = [];
-	private readonly NameStack _nameStack;
+	private protected NameStack NameStack { get; }
 	private readonly int _depth;
 
     /// <summary>
@@ -23,7 +23,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	internal PropertyBuilder(TParameters parameters, NameStack nameStack)
 	{
 		_parameters = parameters;
-		_nameStack = nameStack;
+		NameStack = nameStack;
 		_depth = nameStack.Depth;
 	}
 
@@ -77,8 +77,8 @@ public abstract class PropertyBuilder<TParameters, TResult>
 		where TProperty : notnull
 	{
 		EnsureMapped();
-		_nameStack.PushProperty(name);
-		var property = new Property<TParameters, TProperty>(this, _parameters, _nameStack);
+		NameStack.PushProperty(name);
+		var property = new Property<TParameters, TProperty>(this, _parameters, NameStack);
 		_properties.Add(property);
 		return property;
 	}
@@ -105,10 +105,10 @@ public abstract class PropertyBuilder<TParameters, TResult>
 		throw new InvalidOperationException("Expression is not referencing a property");
 	}
 	
-	private protected Invalid CollectViolations()
+	private protected InvalidRequest CollectViolations()
 	{
 		EnsureMapped();
-		var invalid = new Invalid();
+		var invalid = new InvalidRequest();
 		foreach (var property in _properties) invalid.Add(property.Invalid);
 		return invalid;
 	}
@@ -116,8 +116,8 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	//A property stays on the name stack until it is mapped, the following properties would get a wrong name
 	private void EnsureMapped()
 	{
-		if (_nameStack.Depth <= _depth) return;
+		if (NameStack.Depth <= _depth) return;
 		throw new InvalidOperationException(
-			$"Property \"{_nameStack.CurrentName}\" must be mapped before the next property is configured or the request is built.");
+			$"Property \"{NameStack.CurrentName}\" must be mapped before the next property is configured or the request is built.");
 	}
 }

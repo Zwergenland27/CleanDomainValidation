@@ -1,5 +1,5 @@
+using CleanDomainValidation.Application;
 using CleanDomainValidation.AspNetCore;
-using CleanDomainValidation.Domain;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
@@ -53,10 +53,10 @@ internal sealed class TestServer : IAsyncDisposable
         .Single(description => description.RelativePath == path)
         .ParameterDescriptions;
     
-    public static IResult ToResult<T>(Validated<T> result) where T : notnull => result switch
+    public static IResult ToResult<T>(ValidatedRequest<T> result) where T : notnull => result switch
     {
         T value => Results.Ok(value.ToString()),
-        Invalid invalid => Results.BadRequest(string.Join(";", invalid.Violations.Select(violation => violation.Code)))
+        InvalidRequest invalid => Results.BadRequest(string.Join(";", invalid.Violations.Select(violation => violation.Code)))
     };
     
     public async ValueTask DisposeAsync()

@@ -8,9 +8,21 @@ Write your validation rules once in the domain layer and reuse them to validate 
 
 ```json
 [
-  { "code": "Users.Update.Name.Missing", "message": "Property \"Name\" is required but missing or null in the request." },
-  { "code": "Users.Update.Age.InvalidType", "message": "Property \"Age\" must be of type integer, but was string." },
-  { "code": "Users.Update.Phones[1].Number.Missing", "message": "Property \"Number\" is required but missing or null in the request." }
+  {
+    "code": "Username.TooShort",
+    "message": "The username needs at least 3 characters.",
+    "path": "name"
+  },
+  {
+    "code": "Users.Update.Age.InvalidType",
+    "message": "Property \"Age\" must be of type integer, but was string.",
+    "path": "age"
+  },
+  {
+    "code": "Users.Update.Phones.Number.Missing",
+    "message": "Property \"Number\" is required but missing or null in the request.",
+    "path": "phones[1].number"
+  }
 ]
 ```
 
@@ -40,7 +52,7 @@ Both packages need .NET 11 and C# 15. The examples use these namespaces:
 using System.Text.Json.Serialization;                //only for inheritance
 using CleanDomainValidation;                         //RequestValue
 using CleanDomainValidation.Domain;                  //Validated, Invalid, Violation, DomainError, Success
-using CleanDomainValidation.Application;             //IValidator, Request, Builder
+using CleanDomainValidation.Application;             //IValidator, Request, Builder, InvalidRequest
 using CleanDomainValidation.Application.Extensions;  //all map methods
 using CleanDomainValidation.AspNetCore;              //UrlValue, AddCleanDomainValidation
 ```
@@ -287,17 +299,24 @@ It can also return a `Validated<T>`. Use this for rules that need more than one 
 
 Methods that map shared properties return the `MappedValue<T>` as well.
 
-### Codes and messages
+### Code, path and message
 
-The code consists of the name of the builder, the path to the property and the reason:
+The code describes what is wrong. Generated codes consist of the name of the builder, the names of the properties and the reason. The path describes where it is wrong, with the names of the json fields and the index of list elements:
 
-| Body | Code |
-| --- | --- |
-| `age` is missing or null | `Users.Update.Age.Missing` |
-| `"age": "abc"` | `Users.Update.Age.InvalidType` |
-| `"type": "King"` | `Users.Update.Type.InvalidType` |
-| `number` is missing in the second phone | `Users.Update.Phones[1].Number.Missing` |
-| `"name": "F"` | `Username.TooShort`, from your factory method |
+| Body | Code | Path |
+| --- | --- | --- |
+| `age` is missing or null | `Users.Update.Age.Missing` | `age` |
+| `"age": "abc"` | `Users.Update.Age.InvalidType` | `age` |
+| `"type": "King"` | `Users.Update.Type.InvalidType` | `type` |
+| `number` is missing in the second phone | `Users.Update.Phones.Number.Missing` | `phones[1].number` |
+| `"name": "F"` | `Username.TooShort`, from your factory method | `name` |
+
+The builder returns a `ValidatedRequest<T>`. It contains either the request or an `InvalidRequest`, whose violations are of type `RequestViolation`. Your factory methods still return a normal `Violation` without a path, the validator adds the location. The domain therefore doesn't have to know the request.
+
+Two cases are special:
+
+- **Values that are not part of the body** use the name of the property in camel case, for example `id`.
+- **Factory methods in `Build`** result in the path of the nested object, or in null if the whole request is rejected.
 
 The messages contain the expected and the actual type, or all valid values of an enum:
 
@@ -410,7 +429,7 @@ app.MapPut("/users/{id}", (UrlValue<int> id, Request<UpdateUserParameters> reque
         .BuildUsing(new UpdateUserValidator(id)) switch
         {
             UpdateUser command => ToHttp(service.Update(command)),
-            Invalid invalid => Results.BadRequest(invalid.Violations)
+            InvalidRequest invalid => Results.BadRequest(invalid.Violations)
         });
 
 static IResult ToHttp(UpdateUserResult result) => result switch
@@ -455,7 +474,7 @@ app.MapGet("/users", (UrlValue<string> name, UrlValue<int> page) =>
         .BuildUsing(new SearchUsersValidator(name, page)) switch
         {
             SearchUsers query => Results.Ok(query),
-            Invalid invalid => Results.BadRequest(invalid.Violations)
+            InvalidRequest invalid => Results.BadRequest(invalid.Violations)
         });
 ```
 
@@ -468,7 +487,7 @@ Version 2 is a redesign. The structure with builders and the fluent API is still
 | `CanFail` | Your own union with `Success` |
 | `CanFail<T>` of a value object | `Validated<T>` |
 | `CanFail<T>` of an operation | Your own union with `T` |
-| `Error.Validation(...)` | `new Violation(...)` |
+| `CanFail<T>` of a builder | `ValidatedRequest<T>` |
 | `Error.NotFound(...)`, `Error.Conflict(...)`, ... | Your own record that inherits from `DomainError` |
 | `HasFailed`, `Errors`, `Type` | `switch` |
 | `result.Value` | `switch` or `GetValueOrThrow()` |
@@ -481,8 +500,8 @@ Version 2 is a redesign. The structure with builders and the fluent API is still
 | `BuildUsing<TBuilder>()` | `BuildUsing(new Validator())` |
 | `Build(() => new Request(name))` | `Build(v => new Request(v.Get(name)))` |
 
-- **`result.Value` often still compiles**, but it is now an `object?` that can also be an `Invalid`.
-- **Codes of list elements contain the index**, for example `Phones[1].Number.Missing`. This affects clients that evaluate the codes.
+- **`result.Value` often still compiles**, but it is now an `object?` that can also be an `Invalid` or an `InvalidRequest`.
+- **Violations of a request contain a path**, for example `phones[1].number`. Clients can use it to show a violation next to the right input.
 
 ## License
 

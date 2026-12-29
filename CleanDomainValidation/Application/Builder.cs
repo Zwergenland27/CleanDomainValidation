@@ -1,6 +1,4 @@
-﻿using CleanDomainValidation.Domain;
-
-namespace CleanDomainValidation.Application;
+﻿namespace CleanDomainValidation.Application;
 
 /// <summary>
 /// Builder for creating a validated request of type <typeparamref name="TRequest"/>
@@ -57,7 +55,7 @@ public sealed class Builder<TParameters, TRequest>
 	/// <remarks>
 	/// Use this if the request builder needs additional values, for example from the url
 	/// </remarks>
-	public Validated<TRequest> BuildUsing(IValidator<TParameters, TRequest> builder)
+	public ValidatedRequest<TRequest> BuildUsing(IValidator<TParameters, TRequest> builder)
 	{
 		var nameStack = new NameStack(_prefix);
 		return builder.Configure(new RequiredPropertyBuilder<TParameters, TRequest>(_parameters, nameStack)).Build();

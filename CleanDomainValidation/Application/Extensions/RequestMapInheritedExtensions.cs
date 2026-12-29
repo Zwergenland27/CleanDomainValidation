@@ -30,7 +30,7 @@ public static class RequestMapInheritedExtensions
         where TNested : class
     {
         var map = CreateMapping(property, types, invalidType);
-        return property.Accept(property.Parameters.ReadNested<TNested>(field), map, invalidType);
+        return property.Accept(property.Parameters.ReadNested<TNested>(field, property.NameStack), map, invalidType);
     }
     
     /// <summary>
@@ -50,7 +50,7 @@ public static class RequestMapInheritedExtensions
         where TNested : class
     {
         var map = CreateMapping(property, types, invalidType);
-        return property.Accept(property.Parameters.ReadNested<TNested>(field), map, invalidType);
+        return property.Accept(property.Parameters.ReadNested<TNested>(field, property.NameStack), map, invalidType);
     }
     
     /// <summary>
@@ -70,7 +70,7 @@ public static class RequestMapInheritedExtensions
         where TNested : class
     {
         var map = CreateMapping(property, types, invalidType);
-        return property.CreateValue(property.Accept(property.Parameters.ReadNested<TNested>(field), map, invalidType) is TProperty mapped ? mapped : null);
+        return property.CreateValue(property.Accept(property.Parameters.ReadNested<TNested>(field, property.NameStack), map, invalidType) is TProperty mapped ? mapped : null);
     }
     
     #endregion
@@ -95,7 +95,7 @@ public static class RequestMapInheritedExtensions
     {
         var map = CreateMapping(property, types, invalidType);
         return property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => RequestMapEachExtensions.ConvertEach(items, map, property.NameStack, invalidType),
             invalidType);
     }
@@ -118,7 +118,7 @@ public static class RequestMapInheritedExtensions
     {
         var map = CreateMapping(property, types, invalidType);
         return property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => RequestMapEachExtensions.ConvertEach(items, map, property.NameStack, invalidType),
             invalidType);
     }
@@ -141,14 +141,14 @@ public static class RequestMapInheritedExtensions
     {
         var map = CreateMapping(property, types, invalidType);
         return property.CreateValue(property.Accept(
-            property.Parameters.ReadEachNested<TNested>(field),
+            property.Parameters.ReadEachNested<TNested>(field, property.NameStack),
             items => RequestMapEachExtensions.ConvertEach(items, map, property.NameStack, invalidType),
             invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     }
     
     #endregion
     
-    private static Func<Request<TNested>, Validated<TProperty>> CreateMapping<TParameters, TProperty, TNested>(
+    private static Func<Request<TNested>, ValidatedRequest<TProperty>> CreateMapping<TParameters, TProperty, TNested>(
         MappableProperty<Request<TParameters>> property, Action<TypeMappings<TNested, TProperty>> types, Violation? invalidType)
         where TParameters : notnull
         where TProperty : class

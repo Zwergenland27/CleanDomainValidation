@@ -10,7 +10,7 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
 {
     internal TParameters Parameters { get; }
     internal NameStack NameStack { get; }
-    internal override Invalid Invalid { get; } = new();
+    internal override InvalidRequest Invalid { get; } = new();
     
     private readonly object _builder;
     
@@ -31,7 +31,7 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
     /// </summary>
     private protected Mapped<TResult> Resolve<TValue, TResult>(
         Field<TValue> field,
-        Func<TValue, Validated<TResult>> convert,
+        Func<TValue, ValidatedRequest<TResult>> convert,
         Violation? invalidType)
         where TValue : notnull
         where TResult : notnull
@@ -45,7 +45,7 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
                 case Missing missing:
                     return missing;
                 case InvalidType {Reason: var reason}:
-                    Invalid.Add(invalidType ?? NameStack.CreateInvalidTypeError(reason));
+                    Invalid.Add(NameStack.Locate(invalidType ?? NameStack.CreateInvalidTypeError(reason)));
                     return new Failed();
                 default:
                     throw new InvalidOperationException("The field has not been initialized.");

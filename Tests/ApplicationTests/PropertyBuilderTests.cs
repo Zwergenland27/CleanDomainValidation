@@ -17,7 +17,7 @@ public class PropertyBuilderTests
     private static string MissingCode(RequiredPropertyBuilder<NoParameters, Station> builder)
     {
         var result = builder.Build(_ => new Station("Dresden", null, [], null)).Build();
-        return Assert.Single(Assert.IsType<Invalid>(result.Value).Violations).Code;
+        return Assert.Single(Assert.IsType<InvalidRequest>(result.Value).Violations).Code;
     }
     
     [Fact]
@@ -162,7 +162,7 @@ public class PropertyBuilderTests
             .MapValue(default);
         
         Assert.Equal(
-            new Violation("Test.Name.Missing", "Property \"Name\" is required but missing or null in the request."),
+            new RequestViolation("Test.Name.Missing", "Property \"Name\" is required but missing or null in the request.", "name"),
             Missing(builder));
     }
     
@@ -175,7 +175,7 @@ public class PropertyBuilderTests
             .Required("The name is needed")
             .MapValue(default);
         
-        Assert.Equal(new Violation("Test.Name.Missing", "The name is needed"), Missing(builder));
+        Assert.Equal(new RequestViolation("Test.Name.Missing", "The name is needed", "name"), Missing(builder));
     }
     
     [Fact]
@@ -188,10 +188,10 @@ public class PropertyBuilderTests
             .Required(violation)
             .MapValue(default);
         
-        Assert.Equal(violation, Missing(builder));
+        Assert.Equal(new RequestViolation(violation.Code, violation.Message, "name"), Missing(builder));
     }
     
-    private static Violation Missing(RequiredPropertyBuilder<NoParameters, Station> builder) =>
-        Assert.Single(Assert.IsType<Invalid>(
+    private static RequestViolation Missing(RequiredPropertyBuilder<NoParameters, Station> builder) =>
+        Assert.Single(Assert.IsType<InvalidRequest>(
             builder.Build(_ => new Station("Dresden", null, [], null)).Build().Value).Violations);
 }

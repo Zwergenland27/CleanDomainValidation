@@ -1,5 +1,4 @@
 ﻿using System.Diagnostics.CodeAnalysis;
-using CleanDomainValidation.Domain;
 
 namespace CleanDomainValidation.Application;
 
@@ -8,12 +7,12 @@ namespace CleanDomainValidation.Application;
 /// </summary>
 public abstract class ValidatableProperty
 {
-    internal abstract Invalid Invalid { get; }
+    internal abstract InvalidRequest Invalid { get; }
     
     /// <summary>
     /// Get the value of <paramref name="result"/> or remember its violations if the validation failed
     /// </summary>
-    internal bool TryAccept<T>(Validated<T> result, [MaybeNullWhen(false)] out T value)
+    internal bool TryAccept<T>(ValidatedRequest<T> result, [MaybeNullWhen(false)] out T value)
         where T : notnull
     {
         switch (result)
@@ -21,7 +20,7 @@ public abstract class ValidatableProperty
             case T valid:
                 value = valid;
                 return true;
-            case Invalid invalid:
+            case InvalidRequest invalid:
                 Invalid.Add(invalid);
                 value = default;
                 return false;

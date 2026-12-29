@@ -97,7 +97,7 @@ public class RequestEndpointTests
         
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(
-            "Shapes.Create.Items[1].Length.InvalidType;Shapes.Create.Items[2].type.InvalidType",
+            "Shapes.Create.Items.Length.InvalidType;Shapes.Create.Items.type.InvalidType",
             await response.Content.ReadFromJsonAsync<string>(TestContext.Current.CancellationToken));
     }
     

@@ -14,7 +14,7 @@ public sealed class Property<TParameters, TProperty> : ValidatableProperty
     private readonly NameStack _nameStack;
     private ValidatableProperty? _property;
     
-    internal override Invalid Invalid => _property?.Invalid ?? throw new InvalidOperationException("The property is not set");
+    internal override InvalidRequest Invalid => _property?.Invalid ?? throw new InvalidOperationException("The property is not set");
     internal Property(object builder, TParameters parameters, NameStack nameStack)
     {
         _builder = builder;

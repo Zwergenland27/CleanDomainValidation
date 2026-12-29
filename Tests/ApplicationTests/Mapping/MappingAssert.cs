@@ -22,8 +22,8 @@ internal static class MappingAssert
         string field, string json, T expected, MapField<T> map,
         string? rejected = null, string? wrongElement = null, string wrongType = "true")
     {
-        AssertCodes(["Test.Value.Missing"], Map("{}", map));
-        AssertCodes(["Test.Value.Missing"], Map(Body(field, "null"), map));
+        AssertViolation("Test.Value.Missing", field, Map("{}", map));
+        AssertViolation("Test.Value.Missing", field, Map(Body(field, "null"), map));
         AssertField(field, json, expected, map, rejected, wrongElement, wrongType);
     }
     
@@ -49,28 +49,37 @@ internal static class MappingAssert
         string field, string json, T expected, MapField<T> map, string? rejected, string? wrongElement, string wrongType)
     {
         AssertValue(expected, Map(Body(field, json), map));
-        AssertCodes(["Test.Value.InvalidType"], Map(Body(field, wrongType), map));
-        AssertCodes([CustomInvalidType.Code], Map(Body(field, wrongType), map, CustomInvalidType));
+        AssertViolation("Test.Value.InvalidType", field, Map(Body(field, wrongType), map));
+        AssertViolation(CustomInvalidType.Code, field, Map(Body(field, wrongType), map, CustomInvalidType));
         
-        if (rejected is not null) AssertCodes([PropertyViolations.Forbidden.Code], Map(Body(field, rejected), map));
+        if (rejected is not null)
+        {
+            //The second element of a list is rejected
+            var path = rejected.StartsWith('[') ? $"{field}[1]" : field;
+            AssertViolation(PropertyViolations.Forbidden.Code, path, Map(Body(field, rejected), map));
+        }
         if (wrongElement is null) return;
         
-        AssertCodes(["Test.Value[1].InvalidType"], Map(Body(field, wrongElement), map));
-        AssertCodes([CustomInvalidType.Code], Map(Body(field, wrongElement), map, CustomInvalidType));
+        AssertViolation("Test.Value.InvalidType", $"{field}[1]", Map(Body(field, wrongElement), map));
+        AssertViolation(CustomInvalidType.Code, $"{field}[1]", Map(Body(field, wrongElement), map, CustomInvalidType));
     }
     
     private static string Body(string field, string json) => $"{{\"{field}\":{json}}}";
     
-    private static Validated<Result<T>> Map<T>(string body, MapField<T> map, Violation? invalidType = null) =>
+    private static ValidatedRequest<Result<T>> Map<T>(string body, MapField<T> map, Violation? invalidType = null) =>
         Builder<Result<T>>
             .WithName("Test")
             .BindParameters(JsonSerializer.Deserialize<Request<Parameters>>(body, JsonSerializerOptions.Web)!)
             .BuildUsing(new FieldValidator<T>(map, invalidType));
     
-    public static void AssertCodes<T>(string[] expected, Validated<Result<T>> actual) =>
-        Assert.Equal(expected, Assert.IsType<Invalid>(actual.Value).Violations.Select(violation => violation.Code).ToArray());
+    public static void AssertViolation<T>(string code, string path, ValidatedRequest<Result<T>> actual)
+    {
+        var violation = Assert.Single(Assert.IsType<InvalidRequest>(actual.Value).Violations);
+        Assert.Equal(code, violation.Code);
+        Assert.Equal(path, violation.Path);
+    }
     
-    public static void AssertValue<T>(T expected, Validated<Result<T>> actual)
+    public static void AssertValue<T>(T expected, ValidatedRequest<Result<T>> actual)
     {
         var value = actual.GetValueOrThrow().Value;
         if (expected is IEnumerable list and not string)

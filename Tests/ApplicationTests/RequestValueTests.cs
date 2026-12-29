@@ -25,15 +25,15 @@ public class RequestValueTests
         }
     }
     
-    private static Validated<T> Map<T>(RequestValue<T> value) where T : notnull => Builder<T>
+    private static ValidatedRequest<T> Map<T>(RequestValue<T> value) where T : notnull => Builder<T>
         .WithName("Test")
         .BindParameters(new NoParameters())
         .BuildUsing(new ValueValidator<T>(value));
     
     private static T Text<T>(string text) where T : notnull => Map(RequestValue<T>.FromText(text)).GetValueOrThrow();
     
-    private static Violation GetViolation<T>(string text) where T : notnull =>
-        Assert.Single(Assert.IsType<Invalid>(Map(RequestValue<T>.FromText(text)).Value).Violations);
+    private static RequestViolation GetViolation<T>(string text) where T : notnull =>
+        Assert.Single(Assert.IsType<InvalidRequest>(Map(RequestValue<T>.FromText(text)).Value).Violations);
     
     [Fact]
     public void FromText_ShouldConvertEveryPrimitiveType_WhenTextIsValid()
@@ -82,7 +82,7 @@ public class RequestValueTests
     [InlineData("99999999999", "Property \"Value\" is not a valid integer.")]
     public void FromText_ShouldAddInvalidTypeViolation_WhenTextIsNotAnInteger(string text, string message)
     {
-        Assert.Equal(new Violation("Test.Value.InvalidType", message), GetViolation<int>(text));
+        Assert.Equal(new RequestViolation("Test.Value.InvalidType", message, "value"), GetViolation<int>(text));
     }
     
     [Fact]
@@ -146,6 +146,6 @@ public class RequestValueTests
     {
         Assert.Equal(
             "Test.Value.Missing",
-            Assert.Single(Assert.IsType<Invalid>(Map<int>(default).Value).Violations).Code);
+            Assert.Single(Assert.IsType<InvalidRequest>(Map<int>(default).Value).Violations).Code);
     }
 }

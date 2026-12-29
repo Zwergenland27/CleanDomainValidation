@@ -16,7 +16,7 @@ public sealed class PropertyWithDefault<TParameters, TProperty> : MappableProper
         DefaultValue = defaultValue;
     }
     internal MappedValue<TProperty> Accept<TValue>(
-        Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
+        Field<TValue> field, Func<TValue, ValidatedRequest<TProperty>> convert, Violation? invalidType = null)
         where TValue : notnull
     {
         switch (Resolve(field, convert, invalidType))

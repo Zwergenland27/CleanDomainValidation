@@ -12,7 +12,7 @@ public sealed class OptionalProperty<TParameters, TProperty> : MappableProperty<
     internal OptionalProperty(object builder, TParameters parameters, NameStack nameStack) : base(builder, parameters, nameStack) { }
     
     internal Mapped<TProperty> Accept<TValue>(
-        Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
+        Field<TValue> field, Func<TValue, ValidatedRequest<TProperty>> convert, Violation? invalidType = null)
         where TValue : notnull =>
         Resolve(field, convert, invalidType);
 }

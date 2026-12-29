@@ -11,7 +11,7 @@ public sealed class TypeMappings<TParameters, TProperty>
     where TParameters : class
     where TProperty : class
 {
-    private readonly Dictionary<Type, Func<Request<TParameters>, NameStack, Validated<TProperty>>> _mappings = [];
+    private readonly Dictionary<Type, Func<Request<TParameters>, NameStack, ValidatedRequest<TProperty>>> _mappings = [];
     internal TypeMappings() { }
     
     /// <summary>
@@ -31,7 +31,7 @@ public sealed class TypeMappings<TParameters, TProperty>
                     .Build() switch
                 {
                     TDerivedProperty property => (TProperty)property,
-                    Invalid invalid => invalid
+                    InvalidRequest invalid => invalid
                 });
         if (!added) throw new InvalidOperationException($"{typeof(TDerivedParameters).Name} is already mapped.");
         return this;
@@ -57,22 +57,23 @@ public sealed class TypeMappings<TParameters, TProperty>
         }
     }
     
-    internal Validated<TProperty> Map(
+    internal ValidatedRequest<TProperty> Map(
         Request<TParameters> request, Discriminator discriminator, NameStack nameStack, Violation? invalidType)
     {
         nameStack.PushProperty(discriminator.Name);
+        nameStack.SetJsonName(discriminator.Name);
         var type = request.ReadType(discriminator);
         var violation = type switch
         {
             Type => null,
-            Missing => new Violation(nameStack.MissingErrorCode, nameStack.MissingErrorMessage),
-            InvalidType { Reason: var reason } => invalidType ?? nameStack.CreateInvalidTypeError(reason)
+            Missing => nameStack.Locate(new Violation(nameStack.MissingErrorCode, nameStack.MissingErrorMessage)),
+            InvalidType { Reason: var reason } => nameStack.Locate(invalidType ?? nameStack.CreateInvalidTypeError(reason))
         };
         
         //The fields of the derived type belong to the object and not to its discriminator
         nameStack.Pop();
         if (type is Type derived) return _mappings[derived](request, nameStack);
-        return violation!;
+        return new InvalidRequest(violation!);
     }
     
     private static string GetNames(IEnumerable<Type> types) => string.Join(", ", types.Select(type => type.Name));

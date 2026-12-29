@@ -30,7 +30,7 @@ public class RequiredPropertyBuilderTests
     }
     
     private static List<string> Codes(ValidatedRequiredProperty<Route> property) =>
-        Assert.IsType<Invalid>(property.Build().Value).Violations.Select(violation => violation.Code).ToList();
+        Assert.IsType<InvalidRequest>(property.Build().Value).Violations.Select(violation => violation.Code).ToList();
     
     [Fact]
     public void Build_ShouldReturnValue_WhenConstructorIsUsed()
