@@ -1,6 +1,4 @@
-﻿using CleanDomainValidation.Domain;
-
-namespace CleanDomainValidation.Application;
+﻿namespace CleanDomainValidation.Application;
 
 /// <summary>
 /// Wrapper for ValidationResult of an required property of type <typeparamref name="TRequest"/>

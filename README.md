@@ -488,6 +488,7 @@ Version 2 is a redesign. The structure with builders and the fluent API is still
 | `CanFail<T>` of a value object | `Validated<T>` |
 | `CanFail<T>` of an operation | Your own union with `T` |
 | `CanFail<T>` of a builder | `ValidatedRequest<T>` |
+| `Error.Validation(...)` | `new Violation(...)` |
 | `Error.NotFound(...)`, `Error.Conflict(...)`, ... | Your own record that inherits from `DomainError` |
 | `HasFailed`, `Errors`, `Type` | `switch` |
 | `result.Value` | `switch` or `GetValueOrThrow()` |
