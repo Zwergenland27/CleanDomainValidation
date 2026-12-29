@@ -1,8 +1,5 @@
 ﻿using System.Linq.Expressions;
-using CleanDomainValidation.Application.Classes;
-using CleanDomainValidation.Application.Enums;
-using CleanDomainValidation.Application.Lists;
-using CleanDomainValidation.Application.Structs;
+using CleanDomainValidation.Domain;
 
 namespace CleanDomainValidation.Application;
 
@@ -15,7 +12,8 @@ public abstract class PropertyBuilder<TParameters, TResult>
 {
 	private readonly TParameters _parameters;
 	private readonly List<ValidatableProperty> _properties = [];
-	private readonly NameStack _nameStack;
+	private protected NameStack NameStack { get; }
+	private readonly int _depth;
 
     /// <summary>
     /// List of properties that have been added to the builder and will be validated
@@ -25,149 +23,64 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	internal PropertyBuilder(TParameters parameters, NameStack nameStack)
 	{
 		_parameters = parameters;
-		_nameStack = nameStack;
+		NameStack = nameStack;
+		_depth = nameStack.Depth;
 	}
 
 	/// <summary>
-	/// Map the class property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
+	/// Configure a property of the request
 	/// </summary>
-	/// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-	/// <param name="name">Optional name that's used for the error code</param>
-	public ClassProperty<TParameters, TProperty> ClassProperty<TProperty>(Expression<Func<TResult, TProperty?>> property, string? name = null)
-		where TProperty : class
-	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var classProperty = new ClassProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(classProperty);
-		return classProperty;
-	}
-	
+	/// <param name="property">Property of the request</param>
+	/// <param name="name">Custom name that's used in generated codes and messages</param>
+	public Property<TParameters, TProperty> Property<TProperty>(
+		Expression<Func<TResult, TProperty?>> property,
+		string? name = null)
+		where TProperty : notnull => Add<TProperty>(name ?? GetPropertyName(property));
+
 	/// <summary>
-	/// Map the class property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
+	/// Configure a nullable value type of the request
 	/// </summary>
-	/// <param name="name">Name that's used for the error code</param>
-	public ClassProperty<TParameters, TProperty> ClassProperty<TProperty>(string name)
-		where TProperty : class
-	{
-		_nameStack.PushProperty(name);
-		var classProperty = new ClassProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(classProperty);
-		return classProperty;
-	}
+	/// <param name="property">Property of the request</param>
+	/// <param name="name">Custom name that is used in generated codes and messages</param>
+	public Property<TParameters, TProperty> Property<TProperty>(
+		Expression<Func<TResult, TProperty?>> property,
+		string? name = null)
+		where TProperty : struct => Add<TProperty>(name ?? GetPropertyName(property));
 
-    /// <summary>
-    /// Map the struct property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-    /// </summary>
-    /// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-    /// <param name="name">Optional name that's used for the error code</param>
-    public StructProperty<TParameters, TProperty> StructProperty<TProperty>(Expression<Func<TResult, TProperty?>> property, string? name = null)
-		where TProperty : struct
-	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var structProperty = new StructProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(structProperty);
-		return structProperty;
-	}
-
-    /// <summary>
-    /// Map the struct property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-    /// </summary>
-    /// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-    /// <param name="name">Optional name that's used for the error code</param>
-    public StructProperty<TParameters, TProperty> StructProperty<TProperty>(Expression<Func<TResult, TProperty>> property, string? name = null)
-		where TProperty : struct
-	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var structProperty = new StructProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(structProperty);
-		return structProperty;
-	}
+	/// <summary>
+	/// Configure a value that is not a property of the request
+	/// </summary>
+	/// <param name="name">Name that is used in generated codes and messages</param>
+	public Property<TParameters, TProperty> Property<TProperty>(string name)
+		where TProperty : notnull => Add<TProperty>(name);
     
 	/// <summary>
-	/// Map the struct property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
+	/// Configure a list of the request
 	/// </summary>
-	/// <param name="name">Name that's used for the error code</param>
-	public StructProperty<TParameters, TProperty> StructProperty<TProperty>(string name)
-		where TProperty : struct
-	{
-		_nameStack.PushProperty(name);
-		var structProperty = new StructProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(structProperty);
-		return structProperty;
-	}
-
-    /// <summary>
-    /// Map the enum property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-    /// </summary>
-    /// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-    /// <param name="name">Optional name that's used for the error code</param>
-    public EnumProperty<TParameters, TProperty> EnumProperty<TProperty>(Expression<Func<TResult, TProperty?>> property, string? name = null)
-		where TProperty : struct
-	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var enumProperty = new EnumProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(enumProperty);
-		return enumProperty;
-	}
-
-    /// <summary>
-    /// Map the enum property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-    /// </summary>
-    /// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-    /// <param name="name">Optional name that's used for the error code</param>
-    public EnumProperty<TParameters, TProperty> EnumProperty<TProperty>(Expression<Func<TResult, TProperty>> property, string? name = null)
-		where TProperty : struct
-	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var enumProperty = new EnumProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(enumProperty);
-		return enumProperty;
-	}
+	/// <param name="property">Property of the request</param>
+	/// <param name="name">Custom name that is used in generated codes and messages</param>
+	public Property<TParameters, IEnumerable<TProperty>> ListProperty<TProperty>(
+		Expression<Func<TResult, IEnumerable<TProperty>?>> property,
+		string? name = null)
+		where TProperty : notnull =>
+		Add<IEnumerable<TProperty>>(name ?? GetPropertyName(property));
     
 	/// <summary>
-	/// Map the enum property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
+	/// Configure a list that is not a property of the request
 	/// </summary>
-	/// <param name="name">Name that's used for the error code</param>
-	public EnumProperty<TParameters, TProperty> EnumProperty<TProperty>(string name)
-		where TProperty : struct
-	{
-		_nameStack.PushProperty(name);
-		var enumProperty = new EnumProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(enumProperty);
-		return enumProperty;
-	}
+	/// <param name="name">Name that is used in generated codes and messages</param>
+	public Property<TParameters, IEnumerable<TProperty>> ListProperty<TProperty>(string name)
+		where TProperty : notnull =>
+		Add<IEnumerable<TProperty>>(name);
 
-    /// <summary>
-    /// Map the list property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-    /// </summary>
-    /// <param name="property">Expression to get type of the specified property of <typeparamref name="TResult"/></param>
-    /// <param name="name">Optional name that's used for the error code</param>
-    public ListProperty<TParameters, TProperty> ListProperty<TProperty>(Expression<Func<TResult, IEnumerable<TProperty>?>> property, string? name = null)
+	private Property<TParameters, TProperty> Add<TProperty>(string name)
 		where TProperty : notnull
 	{
-		if (name is null) name = GetPropertyName(property);
-		_nameStack.PushProperty(name);
-		var classListProperty = new ListProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(classListProperty);
-		return classListProperty;
-	}
-    
-	/// <summary>
-	/// Map the list property <typeparamref name="TProperty"/> of the result <typeparamref name="TResult"/>
-	/// </summary>
-	/// <param name="name">Name that's used for the error code</param>
-	public ListProperty<TParameters, TProperty> ListProperty<TProperty>(string name)
-		where TProperty : notnull
-	{
-		_nameStack.PushProperty(name);
-		var classListProperty = new ListProperty<TParameters, TProperty>(_parameters, _nameStack);
-		_properties.Add(classListProperty);
-		return classListProperty;
+		EnsureMapped();
+		NameStack.PushProperty(name);
+		var property = new Property<TParameters, TProperty>(this, _parameters, NameStack);
+		_properties.Add(property);
+		return property;
 	}
 
 	private static string GetPropertyName<T1, T2>(Expression<Func<T1, T2>> expression)
@@ -190,5 +103,21 @@ public abstract class PropertyBuilder<TParameters, TResult>
 		}
 		
 		throw new InvalidOperationException("Expression is not referencing a property");
+	}
+	
+	private protected InvalidRequest CollectViolations()
+	{
+		EnsureMapped();
+		var invalid = new InvalidRequest();
+		foreach (var property in _properties) invalid.Add(property.Invalid);
+		return invalid;
+	}
+	
+	//A property stays on the name stack until it is mapped, the following properties would get a wrong name
+	private void EnsureMapped()
+	{
+		if (NameStack.Depth <= _depth) return;
+		throw new InvalidOperationException(
+			$"Property \"{NameStack.CurrentName}\" must be mapped before the next property is configured or the request is built.");
 	}
 }

@@ -1,4 +1,4 @@
-﻿using CleanDomainValidation.Domain;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace CleanDomainValidation.Application;
 
@@ -7,5 +7,25 @@ namespace CleanDomainValidation.Application;
 /// </summary>
 public abstract class ValidatableProperty
 {
-    internal abstract CanFail ValidationResult { get; }
+    internal abstract InvalidRequest Invalid { get; }
+    
+    /// <summary>
+    /// Get the value of <paramref name="result"/> or remember its violations if the validation failed
+    /// </summary>
+    internal bool TryAccept<T>(ValidatedRequest<T> result, [MaybeNullWhen(false)] out T value)
+        where T : notnull
+    {
+        switch (result)
+        {
+            case T valid:
+                value = valid;
+                return true;
+            case InvalidRequest invalid:
+                Invalid.Add(invalid);
+                value = default;
+                return false;
+            default:
+                throw new InvalidOperationException("The result has not been initialized.");
+        }
+    }
 }

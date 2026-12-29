@@ -1,14 +1,10 @@
-﻿using CleanDomainValidation.Domain;
-using System.Linq.Expressions;
-using System.Reflection;
-
-namespace CleanDomainValidation.Application;
+﻿namespace CleanDomainValidation.Application;
 
 /// <summary>
 /// Builder for creating a validated request of type <typeparamref name="TRequest"/>
 /// </summary>
 public class Builder<TRequest>
-	where TRequest : IRequest
+	where TRequest : notnull
 {
 	private readonly string _prefix;
 
@@ -32,6 +28,7 @@ public class Builder<TRequest>
 	/// </summary>
 	/// <returns>Instance for a builder that maps parameters <typeparamref name="TParameters"/> to the request <typeparamref name="TRequest"/></returns>
 	public Builder<TParameters, TRequest> BindParameters<TParameters>(TParameters parameters)
+		where TParameters : notnull
 	{
 		return new Builder<TParameters, TRequest>(parameters, _prefix);
 	}
@@ -41,7 +38,8 @@ public class Builder<TRequest>
 /// Builder that maps parameters <typeparamref name="TParameters"/> to the request <typeparamref name="TRequest"/>
 /// </summary>
 public sealed class Builder<TParameters, TRequest>
-	where TRequest : IRequest
+	where TParameters : notnull
+	where TRequest : notnull
 {
 	private readonly TParameters _parameters;
 	private readonly string _prefix;
@@ -50,28 +48,15 @@ public sealed class Builder<TParameters, TRequest>
 		_parameters = parameters;
 		_prefix = prefix;
 	}
-
+	
 	/// <summary>
-	/// Sets property <paramref name="propertyExpression"/> of the parameters object to <paramref name="value"/>
+	/// Build the request with an instance of the request builder
 	/// </summary>
-	/// <returns>The builder itself for chaining methods</returns>
-	public Builder<TParameters, TRequest> MapParameter<TProperty>(Expression<Func<TParameters, TProperty>> propertyExpression, TProperty value)
+	/// <remarks>
+	/// Use this if the request builder needs additional values, for example from the url
+	/// </remarks>
+	public ValidatedRequest<TRequest> BuildUsing(IValidator<TParameters, TRequest> builder)
 	{
-		var memberExpression = propertyExpression.Body as MemberExpression ?? throw new ArgumentException($"Expression {propertyExpression} must be a member expression");
-        var property = memberExpression.Member as PropertyInfo ?? throw new ArgumentException($"Expression {propertyExpression} must be a property expression");
-        property.SetValue(_parameters, value);
-		return this;
-	}
-
-	/// <summary>
-	/// Builds the request object using a request builder of type <typeparamref name="TRequestBuilder"/>
-	/// </summary>
-	/// <typeparam name="TRequestBuilder"></typeparam>
-	/// <returns></returns>
-	public CanFail<TRequest> BuildUsing<TRequestBuilder>()
-		where TRequestBuilder : IRequestBuilder<TParameters, TRequest>, new()
-	{
-		TRequestBuilder builder = new();
 		var nameStack = new NameStack(_prefix);
 		return builder.Configure(new RequiredPropertyBuilder<TParameters, TRequest>(_parameters, nameStack)).Build();
 	}

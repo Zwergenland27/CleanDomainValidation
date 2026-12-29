@@ -1,109 +1,72 @@
-using System.Runtime.CompilerServices;
 using CleanDomainValidation.Application;
-using Shouldly;
 
 namespace Tests.ApplicationTests;
 
 public class NameStackTests
 {
-    [Fact]
-    public void PushProperty_ShouldPushPropertyNameToStack()
+    private static NameStack Create(string prefix, params string[] names)
     {
-        //Arrange
-        var nameStack = new NameStack("");
-        
-        //Act
-        nameStack.PushProperty(Helpers.PropertyName);
-        
-        //Assert
-        nameStack.ShouldPeekPropertyName(new PropertyNameEntry(Helpers.PropertyName));
-    }
-
-    public static IEnumerable<object[]> PopPropertyTopElementTestData = new List<object[]>()
-    {
-        new object[] { new[] { "One" }, new PropertyNameEntry("One") },
-        new object[] { new[] { "One", "Two" }, new PropertyNameEntry("Two") },
-    };
-    
-    [Theory, MemberData(nameof(PopPropertyTopElementTestData))]
-    public void PopProperty_ShouldReturnAndRemoveTopElement(string[] propertyNames, INameStackEntry poppedElement)
-    {
-        //Arrange
-        var nameStack = new NameStack("");
-        foreach (var propertyName in propertyNames)
-        {
-            nameStack.PushProperty(propertyName);
-        }
-        
-        //Act
-        var element = nameStack.Pop();
-        
-        //Assert
-        element.ShouldBe(poppedElement);
-        nameStack.ShouldNotPeek(poppedElement);
-    }
-
-    [Fact]
-    public void MissingErrorCode_ShouldThrow_WhenStackIsEmpty()
-    {
-        //Arrange
-        var nameStack = new NameStack("");
-        
-        //Assert
-        Should.Throw<InvalidOperationException>(() => nameStack.MissingErrorCode);
-    }
-
-    [Theory]
-    [InlineData("", new [] {"MainProperty"}, "MainProperty.Missing")]
-    [InlineData("", new [] {"MainProperty", "SecondaryProperty"}, "MainProperty.SecondaryProperty.Missing")]
-    [InlineData("Prefix", new [] {"MainProperty"}, "Prefix.MainProperty.Missing")]
-    [InlineData("Prefix", new [] {"MainProperty", "SecondaryProperty"}, "Prefix.MainProperty.SecondaryProperty.Missing")]
-    [InlineData("Prefix.Method", new [] {"MainProperty"}, "Prefix.Method.MainProperty.Missing")]
-    [InlineData("Prefix.Method", new [] {"MainProperty", "SecondaryProperty"}, "Prefix.Method.MainProperty.SecondaryProperty.Missing")]
-    public void MissingErrorCode_ShouldBeGeneratedBasedOnStack(string prefix, string[] propertyNames, string expectedErrorCode)
-    {
-        //Arrange
         var nameStack = new NameStack(prefix);
-        
-        //Act
-        foreach (var propertyName in propertyNames)
-        {
-            nameStack.PushProperty(propertyName);
-        }
-        
-        //Assert
-        nameStack.MissingErrorCode.ShouldBe(expectedErrorCode);
+        foreach (var name in names) nameStack.PushProperty(name);
+        return nameStack;
     }
     
     [Fact]
-    public void MissingErrorMessage_ShouldThrow_WhenStackIsEmpty()
+    public void Pop_ShouldReturnAndRemoveLastName_WhenMultipleNamesPushed()
     {
-        //Arrange
-        var nameStack = new NameStack("");
-        
-        //Assert
-        Should.Throw<InvalidOperationException>(() => nameStack.MissingErrorMessage);
+        var nameStack = Create("", "One", "Two");
+        Assert.Equal(new PropertyNameEntry("Two"), nameStack.Pop());
+        Assert.Equal("One", nameStack.CurrentName);
+        Assert.Equal(1, nameStack.Depth);
+    }
+    
+    [Fact]
+    public void MissingErrorCode_ShouldThrowInvalidOperationException_WhenStackIsEmpty()
+    {
+        Assert.Throws<InvalidOperationException>(() => Create("Prefix").MissingErrorCode);
+    }
+    
+    [Fact]
+    public void MissingErrorMessage_ShouldThrowInvalidOperationException_WhenStackIsEmpty()
+    {
+        Assert.Throws<InvalidOperationException>(() => Create("Prefix").MissingErrorMessage);
     }
     
     [Theory]
-    [InlineData("", new [] {"MainProperty"}, "Property \"MainProperty\" is required but missing or null in the request.")]
-    [InlineData("", new [] {"MainProperty", "SecondaryProperty"}, "Property \"SecondaryProperty\" is required but missing or null in the request.")]
-    [InlineData("Prefix", new [] {"MainProperty"}, "Property \"MainProperty\" is required but missing or null in the request.")]
-    [InlineData("Prefix", new [] {"MainProperty", "SecondaryProperty"}, "Property \"SecondaryProperty\" is required but missing or null in the request.")]
-    [InlineData("Prefix.Method", new [] {"MainProperty"}, "Property \"MainProperty\" is required but missing or null in the request.")]
-    [InlineData("Prefix.Method", new [] {"MainProperty", "SecondaryProperty"}, "Property \"SecondaryProperty\" is required but missing or null in the request.")]
-    public void MissingErrorMessage_ShouldBeGeneratedBasedOnStack(string prefix, string[] propertyNames, string expectedErrorMessage)
+    [InlineData("", "Main", null, "Main.Missing")]
+    [InlineData("", "Main", "Second", "Main.Second.Missing")]
+    [InlineData("Prefix", "Main", null, "Prefix.Main.Missing")]
+    [InlineData("Prefix.Method", "Main", "Second", "Prefix.Method.Main.Second.Missing")]
+    public void MissingErrorCode_ShouldContainWholePath_WhenNamesPushed(string prefix, string first, string? second, string expected)
     {
-        //Arrange
-        var nameStack = new NameStack(prefix);
-        
-        //Act
-        foreach (var propertyName in propertyNames)
-        {
-            nameStack.PushProperty(propertyName);
-        }
-        
-        //Assert
-        nameStack.MissingErrorMessage.ShouldBe(expectedErrorMessage);
+        var nameStack = second is null ? Create(prefix, first) : Create(prefix, first, second);
+        Assert.Equal(expected, nameStack.MissingErrorCode);
+    }
+    
+    [Fact]
+    public void MissingErrorCode_ShouldNotContainIndex_WhenPropertyIsInsideList()
+    {
+        var nameStack = Create("Users", "Phones");
+        nameStack.PushIndex(2);
+        nameStack.PushProperty("Number");
+        Assert.Equal("Users.Phones.Number.Missing", nameStack.MissingErrorCode);
+    }
+    
+    [Fact]
+    public void MissingErrorMessage_ShouldOnlyContainLastName_WhenPropertyIsNested()
+    {
+        Assert.Equal(
+            "Property \"Second\" is required but missing or null in the request.",
+            Create("Prefix", "Main", "Second").MissingErrorMessage);
+    }
+    
+    [Fact]
+    public void CreateInvalidTypeError_ShouldContainListName_WhenListElementIsWrong()
+    {
+        var nameStack = Create("Users", "Ratings");
+        nameStack.PushIndex(1);
+        var violation = nameStack.CreateInvalidTypeError("is wrong.");
+        Assert.Equal("Users.Ratings.InvalidType", violation.Code);
+        Assert.Equal("Property \"Ratings[1]\" is wrong.", violation.Message);
     }
 }

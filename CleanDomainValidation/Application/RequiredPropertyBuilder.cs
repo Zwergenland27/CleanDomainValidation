@@ -17,42 +17,26 @@ public sealed class RequiredPropertyBuilder<TParameters, TResult> : PropertyBuil
 	/// <remarks>
 	/// The creation method can be anything that returns an instance of <typeparamref name="TResult"/>
 	/// </remarks>
-	public ValidatedRequiredProperty<TResult> Build(Func<TResult> creationMethod)
+	/// <param name="creationMethod">Is only called if all properties are valid and gets access to their values</param>
+	public ValidatedRequiredProperty<TResult> Build(Func<ValidatedValues, TResult> creationMethod)
 	{
-		CanFail<TResult> result = new();
+		var invalid = CollectViolations();
 		
-		foreach(var property in Properties)
-		{
-			result.InheritFailure(property.ValidationResult);
-		}
-
-		if (!result.HasFailed)
-		{
-			result.Succeeded(creationMethod.Invoke());
-		}
-
-		return new ValidatedRequiredProperty<TResult>(result);
+		if (invalid.HasViolations) return new ValidatedRequiredProperty<TResult>(invalid);
+		
+		return new ValidatedRequiredProperty<TResult>(creationMethod.Invoke(new ValidatedValues(this)));
 	}
 
 	/// <summary>
 	/// Create an instance of <typeparamref name="TResult"/> using the provided factory method which can fail
 	/// </summary>
-	public ValidatedRequiredProperty<TResult> Build(Func<CanFail<TResult>> factoryMethod)
+	/// <param name="factoryMethod">Is only called if all properties are valid and gets access to their values</param>
+	public ValidatedRequiredProperty<TResult> Build(Func<ValidatedValues, Validated<TResult>> factoryMethod)
 	{
-		CanFail<TResult> result = new();
-
-		foreach (var property in Properties)
-		{
-			result.InheritFailure(property.ValidationResult);
-		}
-
-		//Ensure the factory method wont get called if any errors occured to the parameters
-		if (result.HasFailed)
-		{
-			return new ValidatedRequiredProperty<TResult>(result);
-		}
-
-		CanFail<TResult> creationResult = factoryMethod.Invoke();
-		return new ValidatedRequiredProperty<TResult>(creationResult);
+		var invalid = CollectViolations();
+		
+		if (invalid.HasViolations) return new ValidatedRequiredProperty<TResult>(invalid);
+		
+		return new ValidatedRequiredProperty<TResult>(NameStack.Locate(factoryMethod.Invoke(new ValidatedValues(this))));
 	}
 }

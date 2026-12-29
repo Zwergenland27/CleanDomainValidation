@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <PackageId>Zwergenland.CleanDomainValidation.AspNetCore</PackageId>
+        <Title>CleanDomainValidation.AspNetCore</Title>
+        <Company>Zwergenland</Company>
+        <Version>0.0.0-beta</Version>
+        <Authors>Florian Königsmann</Authors>
+        <Product>CleanDomainValidation.AspNetCore</Product>
+        <Description>Url parameters, json settings and OpenAPI support for CleanDomainValidation in ASP.NET Core</Description>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <RepositoryUrl>https://github.com/Zwergenland27/CleanDomainValidation</RepositoryUrl>
+        <PackageTags>DDD; Clean Architecture; Validation; Request; ASP.NET Core; OpenAPI;</PackageTags>
+        <PackageProjectUrl>https://github.com/Zwergenland27/CleanDomainValidation/</PackageProjectUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageRequireLicenseAcceptance>True</PackageRequireLicenseAcceptance>
+        <EnforceCodeStyleInBuild>True</EnforceCodeStyleInBuild>
+        <GenerateDocumentationFile>True</GenerateDocumentationFile>
+        <LangVersion>15</LangVersion>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\README.md">
+            <Pack>True</Pack>
+            <PackagePath>\</PackagePath>
+        </None>
+    </ItemGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <ProjectReference Include="..\CleanDomainValidation\CleanDomainValidation.csproj" />
+    </ItemGroup>
+
+</Project>
