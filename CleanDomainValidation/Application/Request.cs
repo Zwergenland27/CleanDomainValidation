@@ -1,6 +1,5 @@
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Runtime.Serialization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -105,6 +104,7 @@ public sealed class Request<TParameters> where TParameters : notnull
     private Field<JsonElement> Find(LambdaExpression field, NameStack nameStack)
     {
         var name = GetJsonName(field);
+        nameStack.SetJsonName(name);
         
         //Every field is reported, so that a request without required fields can't be valid
         if (Json.ValueKind is not JsonValueKind.Object)
