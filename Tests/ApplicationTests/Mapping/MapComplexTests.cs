@@ -14,7 +14,7 @@ public class MapComplexTests
                 .MapComplex(p => p.Class, inner => 
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
         
         Required("struct", "{\"number\":5}", new ClassProperty(5), (builder, invalidType) =>
@@ -23,7 +23,7 @@ public class MapComplexTests
                 .MapComplex(p => p.Struct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
     }
     
@@ -36,7 +36,7 @@ public class MapComplexTests
                 .MapComplex(p => p.Class, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
         
         Required("struct", "{\"number\":5}", new StructProperty(5), (builder, invalidType) =>
@@ -45,7 +45,7 @@ public class MapComplexTests
                 .MapComplex(p => p.Struct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
     }
     
@@ -58,7 +58,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalClass, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
         
         WithDefault("optionalStruct", "{\"number\":5}", new ClassProperty(5), new ClassProperty("default"), (builder, invalidType) =>
@@ -67,7 +67,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalStruct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
     }
     
@@ -80,7 +80,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalClass, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
        
         WithDefault("optionalStruct", "{\"number\":5}", new StructProperty(5), new StructProperty("default"), (builder, invalidType) =>
@@ -89,7 +89,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalStruct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
     }
     
@@ -102,7 +102,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalClass, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
        
         Optional<ClassProperty?>("optionalStruct", "{\"number\":5}", new ClassProperty(5), (builder, invalidType) =>
@@ -111,7 +111,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalStruct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType));
     }
     
@@ -124,7 +124,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalClass, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
         
         Optional<StructProperty?>("optionalStruct", "{\"number\":5}", new StructProperty(5), (builder, invalidType) =>
@@ -133,7 +133,7 @@ public class MapComplexTests
                 .MapComplex(p => p.OptionalStruct, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType));
     }
 }

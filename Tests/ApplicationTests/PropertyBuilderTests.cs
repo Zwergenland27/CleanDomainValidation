@@ -16,7 +16,7 @@ public class PropertyBuilderTests
     
     private static string MissingCode(RequiredPropertyBuilder<NoParameters, Station> builder)
     {
-        var result = builder.Build(() => new Station("Dresden", null, [], null)).Build();
+        var result = builder.Build(_ => new Station("Dresden", null, [], null)).Build();
         return Assert.Single(Assert.IsType<Invalid>(result.Value).Violations).Code;
     }
     
@@ -37,11 +37,11 @@ public class PropertyBuilderTests
     {
         var builder = CreateBuilder();
         
-        int platforms = builder.Property(s => s.Platforms)
+        var platforms = builder.Property(s => s.Platforms)
             .Required()
             .MapValue(default);
         
-        Assert.Equal(0, platforms);
+        Assert.IsType<MappedValue<int>>(platforms);
         Assert.Equal("Test.Platforms.Missing", MissingCode(builder));
     }
     
@@ -193,5 +193,5 @@ public class PropertyBuilderTests
     
     private static Violation Missing(RequiredPropertyBuilder<NoParameters, Station> builder) =>
         Assert.Single(Assert.IsType<Invalid>(
-            builder.Build(() => new Station("Dresden", null, [], null)).Build().Value).Violations);
+            builder.Build(_ => new Station("Dresden", null, [], null)).Build().Value).Violations);
 }

@@ -14,7 +14,7 @@ public class RequiredPropertyBuilderTests
         public static Validated<Route> Create(string from, string to) => from == to ? Forbidden : new Route(from, to);
     }
     
-    private static (RequiredPropertyBuilder<NoParameters, Route> Builder, string From, string To) Map(string? from, string? to)
+    private static (RequiredPropertyBuilder<NoParameters, Route> Builder, MappedValue<string> From, MappedValue<string> To) Map(string? from, string? to)
     {
         var builder = new RequiredPropertyBuilder<NoParameters, Route>(new NoParameters(), new NameStack(""));
         
@@ -36,14 +36,14 @@ public class RequiredPropertyBuilderTests
     public void Build_ShouldReturnValue_WhenConstructorIsUsed()
     {
         var (builder, from, to) = Map("Dresden", "Leipzig");
-        Assert.Equal(new Route("Dresden", "Leipzig"), builder.Build(() => new Route(from, to)).Build().GetValueOrThrow());
+        Assert.Equal(new Route("Dresden", "Leipzig"), builder.Build(v => new Route(v.Get(from), v.Get(to))).Build().GetValueOrThrow());
     }
     
     [Fact]
     public void Build_ShouldReturnValue_WhenFactoryMethodSucceeds()
     {
         var (builder, from, to) = Map("Dresden", "Leipzig");
-        Assert.Equal(new Route("Dresden", "Leipzig"), builder.Build(() => Route.Create(from, to)).Build().GetValueOrThrow());
+        Assert.Equal(new Route("Dresden", "Leipzig"), builder.Build(v => Route.Create(v.Get(from), v.Get(to))).Build().GetValueOrThrow());
     }
     
     [Fact]
@@ -51,7 +51,7 @@ public class RequiredPropertyBuilderTests
     {
         var (builder, from, to) = Map("Dresden", "Dresden");
         List<string> expected = [Forbidden.Code];
-        Assert.Equal(expected, Codes(builder.Build(() => Route.Create(from, to))));
+        Assert.Equal(expected, Codes(builder.Build(v => Route.Create(v.Get(from), v.Get(to)))));
     }
     
     [Fact]
@@ -59,7 +59,7 @@ public class RequiredPropertyBuilderTests
     {
         var (builder, _, _) = Map(null, null);
         List<string> expected = ["From.Missing", "To.Missing"];
-        Assert.Equal(expected, Codes(builder.Build(Route () => throw new InvalidOperationException("Must not be called"))));
+        Assert.Equal(expected, Codes(builder.Build(Route (ValidatedValues _) => throw new InvalidOperationException("Must not be called"))));
     }
     
     [Fact]
@@ -67,7 +67,7 @@ public class RequiredPropertyBuilderTests
     {
         var (builder, _, _) = Map(null, null);
         List<string> expected = ["From.Missing", "To.Missing"];
-        Assert.Equal(expected, Codes(builder.Build(Validated<Route> () => throw new InvalidOperationException("Must not be called"))));
+        Assert.Equal(expected, Codes(builder.Build(Validated<Route> (ValidatedValues _) => throw new InvalidOperationException("Must not be called"))));
     }
     
     [Fact]

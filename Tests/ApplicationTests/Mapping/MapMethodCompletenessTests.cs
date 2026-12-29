@@ -77,6 +77,29 @@ public class MapMethodCompletenessTests
         Assert.Empty(untested);
     }
     
+    public static TheoryData<string, bool> Nullabilities
+    {
+        get
+        {
+            var data = new TheoryData<string, bool>();
+            foreach (var method in MapMethods) data.Add(method.ToString()!, IsOptional(method));
+            return data;
+        }
+    }
+    
+    //The compiler only warns about missing values if the nullability is part of the returned type
+    [Theory]
+    [MemberData(nameof(Nullabilities))]
+    public void MapMethods_ShouldOnlyReturnNullableValue_WhenPropertyIsOptional(string signature, bool isOptional)
+    {
+        var method = Assert.Single(MapMethods, method => method.ToString() == signature && IsOptional(method) == isOptional);
+        var value = new NullabilityInfoContext().Create(method.ReturnParameter).GenericTypeArguments[0];
+        Assert.Equal(isOptional ? NullabilityState.Nullable : NullabilityState.NotNull, value.ReadState);
+    }
+    
+    private static bool IsOptional(MethodInfo method) =>
+        method.GetParameters()[0].ParameterType.GetGenericTypeDefinition() == typeof(OptionalProperty<,>);
+    
     private static bool Matches(MethodInfo method, string name, Type kind, Creation creation, Type property, Type value)
     {
         if (method.Name != name) return false;
@@ -133,7 +156,7 @@ public class MapMethodCompletenessTests
         
         if (!isValue) expected.Add(typeof(Violation));
         
-        return closed.ReturnType == NullableIf(isOptional, target)
+        return closed.ReturnType == typeof(MappedValue<>).MakeGenericType(NullableIf(isOptional, target))
                && closed.GetParameters().Select(parameter => parameter.ParameterType).SequenceEqual(expected);
     }
     

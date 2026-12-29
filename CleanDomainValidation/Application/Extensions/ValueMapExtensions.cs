@@ -14,7 +14,7 @@ public static class ValueMapExtensions
     /// </summary>
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
-    public static TProperty MapValue<TParameters, TProperty>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty>(
         this RequiredProperty<TParameters, TProperty> property,
         RequestValue<TProperty> value)
         where TParameters : notnull
@@ -26,7 +26,7 @@ public static class ValueMapExtensions
     /// </summary>
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
-    public static TProperty MapValue<TParameters, TProperty>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty>(
         this PropertyWithDefault<TParameters, TProperty> property,
         RequestValue<TProperty>? value)
         where TParameters : notnull
@@ -38,12 +38,12 @@ public static class ValueMapExtensions
     /// </summary>
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
-    public static TProperty? MapValue<TParameters, TProperty>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TProperty>? value)
         where TParameters : notnull
         where TProperty : class =>
-        property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null;
+        property.CreateValue(property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null);
 
     #endregion
     
@@ -55,7 +55,7 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="constructor">Creates the property from the value</param>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty, TValue>(
         this RequiredProperty<TParameters, TProperty> property,
         RequestValue<TValue> value,
         Func<TValue, TProperty> constructor)
@@ -70,7 +70,7 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="constructor">Creates the property from the value</param>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty, TValue>(
         this PropertyWithDefault<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
@@ -85,14 +85,14 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="constructor">Creates the property from the value</param>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : class
         where TValue : notnull =>
-        property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null;
+        property.CreateValue(property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -104,7 +104,7 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty, TValue>(
         this RequiredProperty<TParameters, TProperty> property,
         RequestValue<TValue> value,
         Func<TValue, Validated<TProperty>> factoryMethod)
@@ -119,7 +119,7 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
-    public static TProperty MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty> MapValue<TParameters, TProperty, TValue>(
         this PropertyWithDefault<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
@@ -134,14 +134,14 @@ public static class ValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : class
         where TValue : notnull =>
-        property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null;
+        property.CreateValue(property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null);
     
     #endregion
 }
@@ -158,12 +158,12 @@ public static class OptionalValueMapExtensions
     /// </summary>
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
-    public static TProperty? MapValue<TParameters, TProperty>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TProperty>? value)
         where TParameters : notnull
         where TProperty : struct =>
-        property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null;
+        property.CreateValue<TProperty?>(property.Accept(value.GetValueOrDefault().Read(), result => result) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -175,14 +175,14 @@ public static class OptionalValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="constructor">Creates the property from the value</param>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, TProperty> constructor)
         where TParameters : notnull
         where TProperty : struct
         where TValue : notnull =>
-        property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null;
+        property.CreateValue<TProperty?>(property.Accept(value.GetValueOrDefault().Read(), result => constructor(result)) is TProperty mapped ? mapped : null);
     
     #endregion
     
@@ -194,14 +194,14 @@ public static class OptionalValueMapExtensions
     /// <param name="property">Property to map</param>
     /// <param name="value">Value of the request</param>
     /// <param name="factoryMethod">Creates the property from the value or returns the reasons why it is invalid</param>
-    public static TProperty? MapValue<TParameters, TProperty, TValue>(
+    public static MappedValue<TProperty?> MapValue<TParameters, TProperty, TValue>(
         this OptionalProperty<TParameters, TProperty> property,
         RequestValue<TValue>? value,
         Func<TValue, Validated<TProperty>> factoryMethod)
         where TParameters : notnull
         where TProperty : struct
         where TValue : notnull =>
-        property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null;
+        property.CreateValue<TProperty?>(property.Accept(value.GetValueOrDefault().Read(), factoryMethod) is TProperty mapped ? mapped : null);
     
     #endregion
 }

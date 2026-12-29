@@ -11,25 +11,25 @@ public sealed class RequiredProperty<TParameters, TProperty> : MappableProperty<
 {
     private readonly Violation _missing;
     
-    internal RequiredProperty(TParameters parameters, Violation missing, NameStack nameStack) : base(parameters, nameStack)
+    internal RequiredProperty(object builder, TParameters parameters, Violation missing, NameStack nameStack) : base(builder, parameters, nameStack)
     {
         _missing = missing;
     }
     
-    internal TProperty Accept<TValue>(
+    internal MappedValue<TProperty> Accept<TValue>(
         Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)
         where TValue : notnull
     {
         switch (Resolve(field, convert, invalidType))
         {
             case TProperty value:
-                return value;
+                return CreateValue(value);
             case Missing:
                 Invalid.Add(_missing);
-                return default!;
+                return CreateValue<TProperty>(default!);
             default: 
                 //The result won't be used, because the request object is not created if there are violations
-                return default!;
+                return CreateValue<TProperty>(default!);
         }
     }
 }

@@ -79,7 +79,7 @@ public sealed class UserValidator(RequestValue<int> id) : IValidator<Request<Use
                     .Optional()
                     .MapEach(p => p.Extensions);
                 
-                return inner.Build(() => new Phone(number, extensions));
+                return inner.Build(v => new Phone(v.Get(number), v.Get(extensions)));
             });
         
         var invoice = builder.Property(u => u.Invoice)
@@ -94,7 +94,9 @@ public sealed class UserValidator(RequestValue<int> id) : IValidator<Request<Use
             .Optional()
             .Map(p => p.Email);
         
-        return builder.Build(() => new User(userId, name, age, type, address, phones, invoice, language, email));
+        return builder.Build(v => new User(
+            v.Get(userId), v.Get(name), v.Get(age), v.Get(type), v.Get(address),
+            v.Get(phones), v.Get(invoice), v.Get(language), v.Get(email)));
     }
     
     private static ValidatedRequiredProperty<Address> MapAddress(
@@ -108,7 +110,7 @@ public sealed class UserValidator(RequestValue<int> id) : IValidator<Request<Use
             .Required()
             .Map(p => p.Zip);
         
-        return builder.Build(() => new Address(street, zip));
+        return builder.Build(v => new Address(v.Get(street), v.Get(zip)));
     }
 }
 
@@ -203,7 +205,7 @@ public class RequestTests
         public ValidatedRequiredProperty<string> Configure(RequiredPropertyBuilder<Request<T>, string> builder)
         {
             map(builder);
-            return builder.Build(() => "");
+            return builder.Build(_ => "");
         }
     }
     

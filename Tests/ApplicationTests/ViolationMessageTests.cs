@@ -36,28 +36,30 @@ public class ViolationMessageTests
     {
         public ValidatedRequiredProperty<string> Configure(RequiredPropertyBuilder<Request<Parameters>, string> builder)
         {
-            object value = field switch
+            Func<ValidatedValues, object> getValue = field switch
             {
-                "text" => builder.Property<string>("Text").Required().Map(p => p.Text),
-                "number" => builder.Property<int>("Number").Required().Map(p => p.Number),
-                "fraction" => builder.Property<double>("Fraction").Required().Map(p => p.Fraction),
-                "single" => builder.Property<float>("Single").Required().Map(p => p.Single),
-                "flag" => builder.Property<bool>("Flag").Required().Map(p => p.Flag),
-                "numbers" => builder.ListProperty<int>("Numbers").Required().MapEach(p => p.Numbers),
-                "nested" => builder.Property<int>("Nested").Required().MapComplex(p => p.Nested, inner =>
+                "text" => Get(builder.Property<string>("Text").Required().Map(p => p.Text)),
+                "number" => Get(builder.Property<int>("Number").Required().Map(p => p.Number)),
+                "fraction" => Get(builder.Property<double>("Fraction").Required().Map(p => p.Fraction)),
+                "single" => Get(builder.Property<float>("Single").Required().Map(p => p.Single)),
+                "flag" => Get(builder.Property<bool>("Flag").Required().Map(p => p.Flag)),
+                "numbers" => Get(builder.ListProperty<int>("Numbers").Required().MapEach(p => p.Numbers)),
+                "nested" => Get(builder.Property<int>("Nested").Required().MapComplex(p => p.Nested, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => number);
-                }),
-                "priority" => builder.Property<Priority>("Priority").Required().Map(p => p.Priority),
-                "priorities" => builder.ListProperty<Priority>("Priorities").Required().MapEach(p => p.Priorities),
-                "theme" => builder.Property<Theme>("Theme").Required().Map(p => p.Theme),
-                "rights" => builder.Property<Rights>("Rights").Required().Map(p => p.Rights),
+                    return inner.Build(v => v.Get(number));
+                })),
+                "priority" => Get(builder.Property<Priority>("Priority").Required().Map(p => p.Priority)),
+                "priorities" => Get(builder.ListProperty<Priority>("Priorities").Required().MapEach(p => p.Priorities)),
+                "theme" => Get(builder.Property<Theme>("Theme").Required().Map(p => p.Theme)),
+                "rights" => Get(builder.Property<Rights>("Rights").Required().Map(p => p.Rights)),
                 _ => throw new ArgumentOutOfRangeException(nameof(field))
             };
-            return builder.Build(() => value.ToString()!);
+            return builder.Build(v => getValue(v).ToString()!);
         }
     }
+    
+    private static Func<ValidatedValues, object> Get<T>(MappedValue<T> value) where T : notnull => v => v.Get(value);
     
     private static Validated<string> Build(string field, string json, JsonSerializerOptions options) => Builder<string>
         .WithName("Test")

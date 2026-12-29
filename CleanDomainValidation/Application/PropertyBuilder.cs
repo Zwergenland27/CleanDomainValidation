@@ -78,7 +78,7 @@ public abstract class PropertyBuilder<TParameters, TResult>
 	{
 		EnsureMapped();
 		_nameStack.PushProperty(name);
-		var property = new Property<TParameters, TProperty>(_parameters, _nameStack);
+		var property = new Property<TParameters, TProperty>(this, _parameters, _nameStack);
 		_properties.Add(property);
 		return property;
 	}

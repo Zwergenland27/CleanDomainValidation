@@ -16,17 +16,17 @@ public class MapInheritedTests
         {
             var name = MapName(inner);
             var radius = inner.Property(c => c.Radius).Required().Map(p => p.Radius);
-            return inner.Build(() => new Circle(name, radius));
+            return inner.Build(v => new Circle(v.Get(name), v.Get(radius)));
         })
         .Add<SquareParameters, Square>(inner =>
         {
             var name = MapName(inner);
             var length = inner.Property(s => s.Length).Required().Map(p => p.Length);
-            return inner.Build(() => new Square(name, length));
+            return inner.Build(v => new Square(v.Get(name), v.Get(length)));
         });
     
     //Shared by all derived types
-    private static string MapName<TParameters, TShape>(RequiredPropertyBuilder<Request<TParameters>, TShape> builder)
+    private static MappedValue<string> MapName<TParameters, TShape>(RequiredPropertyBuilder<Request<TParameters>, TShape> builder)
         where TParameters : ShapeParameters
         where TShape : Shape =>
         builder.Property(s => s.Name).Required().Map(p => p.Name);

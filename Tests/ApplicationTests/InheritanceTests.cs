@@ -55,7 +55,7 @@ public class InheritanceTests
             var value = builder.Property(o => o.Value)
                 .Required()
                 .MapInherited(p => p.Value, types, invalidType);
-            return builder.Build(() => new Owner<TProperty>(value));
+            return builder.Build(v => new Owner<TProperty>(v.Get(value)));
         }
     }
     
@@ -67,40 +67,40 @@ public class InheritanceTests
     
     private static ValidatedRequiredProperty<string> BuildText<TParameters>(
         RequiredPropertyBuilder<Request<TParameters>, string> builder, string text) where TParameters : notnull =>
-        builder.Build(() => text);
+        builder.Build(_ => text);
     
     private static void MapAnimals(TypeMappings<AnimalParameters, string> types) => types
         .Add<CatParameters, string>(inner =>
         {
             var lives = inner.Property<int>("Lives").Required().Map(p => p.Lives);
-            return inner.Build(() => $"cat {lives}");
+            return inner.Build(v => $"cat {v.Get(lives)}");
         })
         .Add<OwlParameters, string>(inner =>
         {
             var wings = inner.Property<int>("Wings").Required().Map(p => p.Wings);
-            return inner.Build(() => $"owl {wings}");
+            return inner.Build(v => $"owl {v.Get(wings)}");
         });
     
     private static void MapPlants(TypeMappings<PlantParameters, string> types) => types
         .Add<TreeParameters, string>(inner =>
         {
             var height = inner.Property<int>("Height").Required().Map(p => p.Height);
-            return inner.Build(() => $"tree {height}");
+            return inner.Build(v => $"tree {v.Get(height)}");
         });
     
     private static void MapMessages(TypeMappings<IMessageParameters, string> types) => types
         .Add<EmailParameters, string>(inner =>
         {
             var text = MapText(inner);
-            return inner.Build(() => $"email {text}");
+            return inner.Build(v => $"email {v.Get(text)}");
         })
         .Add<LetterParameters, string>(inner =>
         {
             var text = MapText(inner);
-            return inner.Build(() => $"letter {text}");
+            return inner.Build(v => $"letter {v.Get(text)}");
         });
     
-    private static string MapText<TParameters>(RequiredPropertyBuilder<Request<TParameters>, string> builder)
+    private static MappedValue<string> MapText<TParameters>(RequiredPropertyBuilder<Request<TParameters>, string> builder)
         where TParameters : IMessageParameters =>
         builder.Property<string>("Text").Required().Map(p => p.Text);
     

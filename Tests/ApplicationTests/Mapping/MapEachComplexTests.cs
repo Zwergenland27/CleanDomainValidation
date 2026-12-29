@@ -14,7 +14,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.Classes, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         Required<IEnumerable<ClassProperty>>("structs", "[{\"number\":5}]", [new ClassProperty(5)], (builder, invalidType) =>
@@ -23,7 +23,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.Structs, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
     
@@ -36,7 +36,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.Classes, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         Required<IEnumerable<StructProperty>>("structs", "[{\"number\":5}]", [new StructProperty(5)], (builder, invalidType) =>
@@ -45,7 +45,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.Structs, inner =>
             {
                 var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                return inner.Build(() => new StructProperty(number));
+                return inner.Build(v => new StructProperty(v.Get(number)));
             }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
     
@@ -58,7 +58,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalClasses, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         WithDefault<IEnumerable<ClassProperty>>("optionalStructs", "[{\"number\":5}]", [new ClassProperty(5)], [new ClassProperty("default")], (builder, invalidType) =>
@@ -67,7 +67,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalStructs, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
     
@@ -80,7 +80,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalClasses, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         WithDefault<IEnumerable<StructProperty>>("optionalStructs", "[{\"number\":5}]", [new StructProperty(5)], [new StructProperty("default")], (builder, invalidType) =>
@@ -89,7 +89,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalStructs, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
     
@@ -102,7 +102,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalClasses, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         Optional<IEnumerable<ClassProperty>>("optionalStructs", "[{\"number\":5}]", [new ClassProperty(5)], (builder, invalidType) =>
@@ -111,7 +111,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalStructs, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new ClassProperty(number));
+                    return inner.Build(v => new ClassProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
     
@@ -124,7 +124,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalClasses, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
         
         Optional<IEnumerable<StructProperty>>("optionalStructs", "[{\"number\":5}]", [new StructProperty(5)], (builder, invalidType) =>
@@ -133,7 +133,7 @@ public class MapEachComplexTests
                 .MapEachComplex(p => p.OptionalStructs, inner =>
                 {
                     var number = inner.Property<int>("Number").Required().Map(p => p.Number);
-                    return inner.Build(() => new StructProperty(number));
+                    return inner.Build(v => new StructProperty(v.Get(number)));
                 }, invalidType), wrongElement: "[{\"number\":5},true]");
     }
 

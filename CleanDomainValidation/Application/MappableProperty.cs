@@ -12,11 +12,19 @@ public abstract class MappableProperty<TParameters> : ValidatableProperty
     internal NameStack NameStack { get; }
     internal override Invalid Invalid { get; } = new();
     
-    private protected MappableProperty(TParameters parameters, NameStack nameStack)
+    private readonly object _builder;
+    
+    private protected MappableProperty(object builder, TParameters parameters, NameStack nameStack)
     {
+        _builder = builder;
         Parameters = parameters;
         NameStack = nameStack;
     }
+    
+    /// <summary>
+    /// Create a value that can only be read when <see cref="_builder"/> is built
+    /// </summary>
+    internal MappedValue<T> CreateValue<T>(T value) => new(value, _builder);
     
     /// <summary>
     /// Convert the value of a field and remember everything that is wrong with it

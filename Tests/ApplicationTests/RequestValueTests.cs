@@ -21,7 +21,7 @@ public class RequestValueTests
             var mapped = builder.Property<T>("Value")
                 .Required()
                 .MapValue(value);
-            return builder.Build(() => mapped);
+            return builder.Build(v => v.Get(mapped));
         }
     }
     

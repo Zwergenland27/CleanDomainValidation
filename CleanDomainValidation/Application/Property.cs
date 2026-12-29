@@ -9,13 +9,15 @@ public sealed class Property<TParameters, TProperty> : ValidatableProperty
     where TParameters : notnull
     where TProperty : notnull
 {
+    private readonly object _builder;
     private readonly TParameters _parameters;
     private readonly NameStack _nameStack;
     private ValidatableProperty? _property;
     
     internal override Invalid Invalid => _property?.Invalid ?? throw new InvalidOperationException("The property is not set");
-    internal Property(TParameters parameters, NameStack nameStack)
+    internal Property(object builder, TParameters parameters, NameStack nameStack)
     {
+        _builder = builder;
         _parameters = parameters;
         _nameStack = nameStack;
     }
@@ -24,7 +26,7 @@ public sealed class Property<TParameters, TProperty> : ValidatableProperty
     /// A missing value adds <paramref name="missing"/>
     /// </summary>
     public RequiredProperty<TParameters, TProperty> Required(Violation missing) =>
-        Set(new RequiredProperty<TParameters, TProperty>(_parameters, missing, _nameStack));
+        Set(new RequiredProperty<TParameters, TProperty>(_builder, _parameters, missing, _nameStack));
     
     /// <summary>
     /// A missing value adds a violation with a generated code
@@ -36,13 +38,13 @@ public sealed class Property<TParameters, TProperty> : ValidatableProperty
     /// A missing value is replaced by <paramref name="defaultValue"/>
     /// </summary>
     public PropertyWithDefault<TParameters, TProperty> WithDefault(TProperty defaultValue) =>
-        Set(new PropertyWithDefault<TParameters, TProperty>(_parameters, defaultValue, _nameStack));
+        Set(new PropertyWithDefault<TParameters, TProperty>(_builder, _parameters, defaultValue, _nameStack));
     
     /// <summary>
     /// A missing value results in null
     /// </summary>
     public OptionalProperty<TParameters, TProperty> Optional() =>
-        Set(new OptionalProperty<TParameters, TProperty>(_parameters, _nameStack));
+        Set(new OptionalProperty<TParameters, TProperty>(_builder, _parameters, _nameStack));
     
     private T Set<T>(T property) where T : ValidatableProperty
     {

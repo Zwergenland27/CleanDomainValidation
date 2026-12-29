@@ -15,7 +15,7 @@ public static class RequestMapEachExtensions
     /// <param name="property">Property to map</param>
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty>(
         this RequiredProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TProperty>>> field,
         Violation? invalidType = null)
@@ -34,7 +34,7 @@ public static class RequestMapEachExtensions
     /// <param name="property">Property to map</param>
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty>(
         this PropertyWithDefault<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TProperty>?>> field,
         Violation? invalidType = null)
@@ -53,18 +53,18 @@ public static class RequestMapEachExtensions
     /// <param name="property">Property to map</param>
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty>(
+    public static MappedValue<IEnumerable<TProperty>?> MapEach<TParameters, TProperty>(
         this OptionalProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TProperty>?>> field,
         Violation? invalidType = null)
         where TParameters : notnull
         where TProperty : notnull =>
-        property.Accept(
+        property.CreateValue(property.Accept(
             property.Parameters.ReadEach<TProperty>(field),
             items => ConvertEach<TProperty, TProperty>(
                 items, value => value,
                 property.NameStack, invalidType),
-            invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+            invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     
     #endregion
     
@@ -77,7 +77,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="constructor">Creates the property from the value</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty, TValue>(
         this RequiredProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>>> field,
         Func<TValue, TProperty> constructor,
@@ -99,7 +99,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="constructor">Creates the property from the value</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty, TValue>(
         this PropertyWithDefault<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>?>> field,
         Func<TValue, TProperty> constructor,
@@ -121,7 +121,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="constructor">Creates the property from the value</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>?> MapEach<TParameters, TProperty, TValue>(
         this OptionalProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>?>> field,
         Func<TValue, TProperty> constructor,
@@ -129,12 +129,12 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(
+        property.CreateValue(property.Accept(
             property.Parameters.ReadEach<TValue>(field),
             items => ConvertEach<TValue, TProperty>(
                 items, value => constructor(value),
                 property.NameStack, invalidType),
-            invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+            invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     
     #endregion
     
@@ -147,7 +147,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="factoryMethod">Creates the property from the value and can fail</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty, TValue>(
         this RequiredProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>>> field,
         Func<TValue, Validated<TProperty>> factoryMethod,
@@ -169,7 +169,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="factoryMethod">Creates the property from the value and can fail</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>> MapEach<TParameters, TProperty, TValue>(
         this PropertyWithDefault<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>?>> field,
         Func<TValue, Validated<TProperty>> factoryMethod,
@@ -191,7 +191,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="factoryMethod">Creates the property from the value and can fail</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty>? MapEach<TParameters, TProperty, TValue>(
+    public static MappedValue<IEnumerable<TProperty>?> MapEach<TParameters, TProperty, TValue>(
         this OptionalProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TValue>?>> field,
         Func<TValue, Validated<TProperty>> factoryMethod,
@@ -199,12 +199,12 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TValue : notnull =>
-        property.Accept(
+        property.CreateValue(property.Accept(
             property.Parameters.ReadEach<TValue>(field),
             items => ConvertEach(
                 items, factoryMethod,
                 property.NameStack, invalidType),
-            invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+            invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     
     #endregion
     
@@ -217,7 +217,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="propertyBuilder">Maps the fields of the nested object</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEachComplex<TParameters, TProperty, TNested>(
+    public static MappedValue<IEnumerable<TProperty>> MapEachComplex<TParameters, TProperty, TNested>(
         this RequiredProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TNested>>> field,
         Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
@@ -239,7 +239,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="propertyBuilder">Maps the fields of the nested object</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty> MapEachComplex<TParameters, TProperty, TNested>(
+    public static MappedValue<IEnumerable<TProperty>> MapEachComplex<TParameters, TProperty, TNested>(
         this PropertyWithDefault<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TNested>?>> field,
         Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
@@ -261,7 +261,7 @@ public static class RequestMapEachExtensions
     /// <param name="field">Field of the request, must be selected directly</param>
     /// <param name="propertyBuilder">Maps the fields of the nested object</param>
     /// <param name="invalidType">Custom violation if the field has the wrong type</param>
-    public static IEnumerable<TProperty>? MapEachComplex<TParameters, TProperty, TNested>(
+    public static MappedValue<IEnumerable<TProperty>?> MapEachComplex<TParameters, TProperty, TNested>(
         this OptionalProperty<Request<TParameters>, IEnumerable<TProperty>> property,
         Expression<Func<TParameters, IEnumerable<TNested>?>> field,
         Func<RequiredPropertyBuilder<Request<TNested>, TProperty>, ValidatedRequiredProperty<TProperty>> propertyBuilder,
@@ -269,12 +269,12 @@ public static class RequestMapEachExtensions
         where TParameters : notnull
         where TProperty : notnull
         where TNested : notnull =>
-        property.Accept(
+        property.CreateValue(property.Accept(
             property.Parameters.ReadEachNested<TNested>(field),
             items => ConvertEach<Request<TNested>, TProperty>(
                 items, nested => propertyBuilder(new RequiredPropertyBuilder<Request<TNested>, TProperty>(nested, property.NameStack)).Build(),
                 property.NameStack, invalidType),
-            invalidType) is IEnumerable<TProperty> mapped ? mapped : null;
+            invalidType) is IEnumerable<TProperty> mapped ? mapped : null);
     
     #endregion
     

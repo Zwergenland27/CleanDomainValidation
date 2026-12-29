@@ -9,7 +9,7 @@ public sealed class OptionalProperty<TParameters, TProperty> : MappableProperty<
     where TParameters : notnull
     where TProperty : notnull
 {
-    internal OptionalProperty(TParameters parameters, NameStack nameStack) : base(parameters, nameStack) { }
+    internal OptionalProperty(object builder, TParameters parameters, NameStack nameStack) : base(builder, parameters, nameStack) { }
     
     internal Mapped<TProperty> Accept<TValue>(
         Field<TValue> field, Func<TValue, Validated<TProperty>> convert, Violation? invalidType = null)

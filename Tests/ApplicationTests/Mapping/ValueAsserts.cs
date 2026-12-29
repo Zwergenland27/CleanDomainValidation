@@ -5,10 +5,10 @@ using static Tests.ApplicationTests.Mapping.MappingAssert;
 
 namespace Tests.ApplicationTests.Mapping;
 
-public delegate T MapRequired<TValue, T>(
+public delegate MappedValue<T> MapRequired<TValue, T>(
     RequiredPropertyBuilder<NoParameters, Result<T>> builder, RequestValue<TValue> value) where TValue : notnull;
 
-public delegate T MapNullable<TValue, T>(
+public delegate MappedValue<T> MapNullable<TValue, T>(
     RequiredPropertyBuilder<NoParameters, Result<T>> builder, RequestValue<TValue>? value) where TValue : notnull;
 
 /// <summary>
@@ -60,16 +60,16 @@ internal static class ValueAssert
         AssertCodes(["Test.Value.InvalidType"], Map<T>(builder => map(builder, RequestValue<TValue>.FromText("wrong"))));
     }
     
-    private static Validated<Result<T>> Map<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, T> map) =>
+    private static Validated<Result<T>> Map<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, MappedValue<T>> map) =>
         Builder<Result<T>>.WithName("Test").BindParameters(new NoParameters()).BuildUsing(new ValueValidator<T>(map));
     
-    private sealed class ValueValidator<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, T> map)
+    private sealed class ValueValidator<T>(Func<RequiredPropertyBuilder<NoParameters, Result<T>>, MappedValue<T>> map)
         : IValidator<NoParameters, Result<T>>
     {
         public ValidatedRequiredProperty<Result<T>> Configure(RequiredPropertyBuilder<NoParameters, Result<T>> builder)
         {
             var value = map(builder);
-            return builder.Build(() => new Result<T>(value));
+            return builder.Build(v => new Result<T>(v.Get(value)));
         }
     }
 }

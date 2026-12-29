@@ -45,7 +45,8 @@ public sealed class SearchValidator(
             .Optional()
             .MapValue(name);
         
-        return builder.Build(() => new Search(searchId, searchPage, searchOrder, searchSize, searchName));
+        return builder.Build(v => new Search(
+            v.Get(searchId), v.Get(searchPage), v.Get(searchOrder), v.Get(searchSize), v.Get(searchName)));
     }
 }
 

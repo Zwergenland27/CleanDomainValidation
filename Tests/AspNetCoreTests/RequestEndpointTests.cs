@@ -124,7 +124,7 @@ public class RequestEndpointTests
             var items = builder.ListProperty(s => s.Items)
                 .Required()
                 .MapEachInherited(p => p.Items, MapInheritedTests.MapTypes);
-            return builder.Build(() => new Shapes(items));
+            return builder.Build(v => new Shapes(v.Get(items)));
         }
     }
 }

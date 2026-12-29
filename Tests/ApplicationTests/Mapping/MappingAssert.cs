@@ -5,7 +5,7 @@ using CleanDomainValidation.Domain;
 
 namespace Tests.ApplicationTests.Mapping;
 
-public delegate T MapField<T>(RequiredPropertyBuilder<Request<Parameters>, Result<T>> builder, Violation? invalidType);
+public delegate MappedValue<T> MapField<T>(RequiredPropertyBuilder<Request<Parameters>, Result<T>> builder, Violation? invalidType);
 
 /// <summary>
 /// Checks everything that can happen to a field of the body: valid, missing, null, wrong type and rejected by the factory
@@ -88,7 +88,7 @@ internal static class MappingAssert
             RequiredPropertyBuilder<Request<Parameters>, Result<T>> builder)
         {
             var value = map(builder, invalidType);
-            return builder.Build(() => new Result<T>(value));
+            return builder.Build(v => new Result<T>(v.Get(value)));
         }
     }
 }
